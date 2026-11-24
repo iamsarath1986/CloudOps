@@ -2,20 +2,22 @@
 
 ## Current execution plan — FinanceTracker deployment
 
-Updated: 2026-10-06.
+Updated: 2026-10-24.
 
-We will learn cloud and platform engineering by deploying and operating the existing **FinanceTracker** project at `/home/user/PycharmProjects/FinanceTracker`. It already runs locally in Docker. We will reuse its Vue frontend, FastAPI backend, PostgreSQL database, and production Docker Compose configuration rather than build the Runway sample application first.
+We will learn cloud and platform engineering by deploying and operating the existing **FinanceTracker** project at `/Users/sarathts/PycharmProjects/FinanceTracker`. Its existing Docker Compose stack runs locally: Vue frontend, FastAPI backend, and PostgreSQL database. Reuse this application. The current frontend runs the Vite development server, so production readiness still needs work.
 
-This plan takes precedence over the original milestone sequence and mentor rules below:
+Work through the milestones one at a time, starting with M01 and an audit of M00 prerequisites already covered by FinanceTracker. Record daily progress in [`progress/current.md`](progress/current.md) and the active milestone log (initially [`progress/M01.md`](progress/M01.md)). [`AGENTS.md`](AGENTS.md) defines the session workflow. Completion requires recorded verification of the criteria adapted to FinanceTracker; having an existing application does not automatically complete M00.
+
+This plan takes precedence over the original Runway assignments and mentor rules below:
 
 1. Work toward a real deployment in small, concrete steps. Explain each concept when that step needs it, then guide the implementation and explain the result.
 2. Do not assign understanding quizzes, standalone practice exercises, or deliberate failure drills. Check actual deployment behavior through builds, health checks, application use, and logs.
 3. Do not require ADR drafts, design homework, or completion-criteria questions before deployment work. Record useful decisions and operating instructions as the project progresses.
-4. Hosting target: **AWS**, confirmed on 2026-10-06. Start with the existing production Compose stack on one EC2 instance. Confirm account access, budget, domain, and whether existing data must be transferred before provisioning. Choose the region and instance size using the budget and application requirements.
+4. Hosting target: **AWS**, recorded on 2026-10-06. Prepare the existing Compose stack for a first deployment on one EC2 instance. Confirm account access, budget, domain, and whether existing data must be transferred before provisioning. Choose the region and instance size using the budget and application requirements.
 5. Introduce networking, identity, Linux administration, DNS, HTTPS, secrets, persistent storage, backups, and logs as the deployment requires them. Add infrastructure as code, CI/CD, observability, and managed services as subsequent project increments. Revisit Kubernetes and multi-cloud when there is a concrete reason to introduce them.
 6. Preserve application data. The original automatic `make down` rule does not apply to the deployed FinanceTracker service; teardown requires an explicit purpose and a data-preservation plan.
 
-The documents below remain a reference curriculum and the original Runway proposal. Their application-building assignments, fixed dates, mandatory drills, and mentor checkpoints are not the active work plan.
+The documents below remain the reference curriculum and original Runway proposal. Use their milestone topics and dependencies, with FinanceTracker-specific scope and completion criteria recorded in the progress logs. Their replacement-application assignments, fixed dates, mandatory drills, and mentor checkpoints are not the active work plan.
 
 ---
 

@@ -1,6 +1,6 @@
 # Section 8 — Detailed Milestones
 
-**Current execution plan (2026-10-06):** deploy the existing FinanceTracker project and learn concepts as each deployment step needs them. These milestones are reference material, not required assignments. Standalone exercises, deliberate failure drills, design homework, and mentor-question gates are superseded by the [current execution plan](../README.md#current-execution-plan--financetracker-deployment).
+**Current execution plan (2026-10-24):** work through these milestones one at a time using the existing FinanceTracker project at `/Users/sarathts/PycharmProjects/FinanceTracker`. Start M01 with an audit of M00 prerequisites. Keep the source curriculum below for reference and record adapted scope, completion evidence, and daily work in [`progress/current.md`](../progress/current.md) and the active [`progress/MNN.md`](../progress/M01.md). Standalone exercises, deliberate failure drills, replacement-application assignments, design homework, and mentor-question gates are superseded by the [current execution plan](../README.md#current-execution-plan--financetracker-deployment).
 
 There are twenty-three milestones, one per phase, and each one must leave something working in the Runway repository. **Phases are the syllabus and milestones are the unit of delivery.** [Section 7](../07-phase-roadmap.md) explains why each phase sits where it does. The files below say what you learn, what you build, what you break, what you hand in and how you prove you are finished.
 
