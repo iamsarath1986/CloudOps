@@ -108,7 +108,7 @@ Run Part 1 in [M22](milestones/M22-hardening-capstone.md), and again in the fina
 
 ### 11. Observability
 
-- [ ] OTel traces across portal → cargo-api → SQS → worker → ai-gateway → model, with context propagated across the queue and across clouds → a trace screenshot in README
+- [ ] OTel traces cover the FinanceTracker browser/proxy → FastAPI → PostgreSQL path and preserve request context. Verify queue and cross-cloud context if optional AI components are in scope.
 - [ ] Structured JSON logs with `trace_id`, `request_id` and `service`; PII redaction verified → `workloads/*/logging`
 - [ ] Standard dashboards per service (user experience, system health, dependencies, cost/capacity) as code → `platform/observability/dashboards/`
 - [ ] Native signals (CloudWatch, Azure Monitor) available as the DR fallback when the Grafana stack is down → `docs/runbooks/observability-fallback.md`
@@ -124,7 +124,7 @@ Run Part 1 in [M22](milestones/M22-hardening-capstone.md), and again in the fina
 
 ### 13. SLOs and service levels
 
-- [ ] SLOs for `cargo-api` (availability + latency), `runway-portal`, `ai-gateway` (including degraded path) with multi-window burn-rate alerts → `platform/observability/slo/`
+- [ ] FinanceTracker availability and latency SLOs have multi-window burn-rate alerts. Apply equivalent checks to later platform services in scope.
 - [ ] Internal SLA/OLA written, looser than the SLO; severity matrix and response targets published → ADR-013
 - [ ] Error budget used in at least one recorded decision → `docs/operations/`
 - [ ] 30-day SLO attainment reported in the README → README numbers table
@@ -171,7 +171,7 @@ Run Part 1 in [M22](milestones/M22-hardening-capstone.md), and again in the fina
 ### 19. Platform and self-service
 
 - [ ] Golden path: template repo + `workload.yaml` + `workload` module + reusable workflows + Argo CD + standard telemetry/SLOs/policy → [M17](milestones/M17-golden-paths.md)
-- [ ] `hello-svc` onboarded to **both** clouds without touching platform code; time-to-first-deploy measured → README numbers table
+- [ ] An existing FinanceTracker component onboarded via the golden path without edits to platform code. Record elapsed time and the target used.
 - [ ] Portal requests (service, environment, sandbox account) all produce PRs; none mutate cloud directly → ADR-022
 - [ ] A breaking module release shipped with a migration guide; consumers migrated → `platform/modules/workload/CHANGELOG.md`
 - [ ] What the path does not support, and the escape hatches → `docs/platform/`

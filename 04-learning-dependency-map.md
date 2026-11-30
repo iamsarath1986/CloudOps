@@ -44,7 +44,7 @@ Engineering foundations → Linux + networking → Automation (Python/Bash/Power
 
 ```mermaid
 flowchart TD
-    M00["M00 Foundations<br/>+ boring workload"] --> M01["M01 Linux +<br/>networking"]
+    M00["M00 Foundations<br/>+ FinanceTracker audit"] --> M01["M01 Linux +<br/>networking"]
     M01 --> M02["M02 Automation<br/>Python·Bash·PowerShell"]
     M01 --> M03["M03 Cloud architecture<br/>(vendor-neutral)"]
     M03 --> M04["M04 AWS core<br/>identity-first, by hand"]
@@ -109,7 +109,7 @@ Amber nodes (**M11 operations, M17 golden paths**) are the two milestones you mu
 | IAM (M04) | Everything after | CI federation, Pod Identity, cross-cloud federation, policy, the read-only agent: all of them are identity problems. Identity is the trust model of the whole platform. |
 | Terraform (M05) | CI/CD, EKS | A pipeline that deploys infrastructure needs infrastructure as code. An EKS cluster built by clicking cannot be upgraded, rebuilt or reviewed. |
 | Containers (M06) | CI/CD, Kubernetes | Pipelines exist to build and promote an artefact. Kubernetes exists to run one. Build the artefact first. |
-| CI/CD on ECS (M07) | EKS (M09) | You learn release engineering (promote by digest, rollback, migrations) on a simpler runtime. When you migrate to EKS, the only new variable is Kubernetes itself. The ECS→EKS migration is also a real change-management exercise. |
+| CI/CD for FinanceTracker (M07) | EKS (M09) | Verify digest promotion, rollback, and migrations on the existing runtime first. Carry the same checks into the approved EKS cut-over. |
 | Kubernetes locally (M08) | EKS (M09) | Do not pay for the control plane while you learn what a pod is. Pay for what only a cloud cluster teaches: VPC CNI IP exhaustion, Pod Identity, Karpenter, the load balancer controller, upgrades. |
 | EKS (M09) | Observability (M10) | Observability needs something distributed and failable to observe: several services, queues, nodes and a database. |
 | Observability (M10) | Operations (M11) | An incident against a system with no telemetry is just confusion. Detection must come from an alert, not from you knowing what you broke. |

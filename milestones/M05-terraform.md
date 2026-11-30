@@ -2,13 +2,25 @@
 
 *Phase 05 · ~5 weeks · Months ~4.7–6 · Prerequisites: M04 · Unlocks: M07 (CI/CD), M09 (EKS), and every resource from here on · Track: [Section 13](../13-terraform-learning-path.md)*
 
+## FinanceTracker tasks
+
+- [ ] Model the approved AWS baseline in Terraform with documented modules and environment configuration. Verify validation and policy checks run against the plan.
+- [ ] Configure encrypted, versioned remote state and verify locking and recovery in a non-production state location.
+- [ ] Import or reconcile existing resources with a reviewed plan. Verify the plan preserves FinanceTracker’s data and expected service endpoints.
+- [ ] Apply the approved configuration and verify a clean follow-up plan and passing application smoke checks.
+- [ ] Run drift detection against the managed environment and document a verified, repeatable Terraform recovery procedure.
+
 ## Why this phase exists
+
+- [ ] **Optional section review.** Identify the FinanceTracker goal this phase supports.
 
 The JD asks for *"strong automation experience using Infrastructure as Code (IaC), preferably Terraform"* and for onboarding applications *"using governed and automated DevOps practices"*. Terraform is the highest-leverage skill in this roadmap: every other cloud claim you make is verified by whether it is in code, and the golden path in M17 is Terraform modules consumed by other teams.
 
-It comes after the hand-built AWS environment because you now know what every resource *does*. By the end of this phase, **nothing in the lab exists outside code**, the environment can be destroyed and rebuilt with one command, and Terraform runs the way a platform team runs it — structured, tested, scanned and state-safe. CI integration arrives in M07; this phase makes it ready for that.
+Use the M04 deployment record to model the existing FinanceTracker infrastructure in Terraform. Import and reconcile resources with a reviewed plan that preserves application data. Verify provisioning and state recovery in an isolated environment.
 
 ## Concepts to learn
+
+- [ ] **Optional section review.** Connect the concepts needed for this phase to a FinanceTracker task.
 
 Progress in four stages. Do not skip a stage because the next one looks more interesting.
 
@@ -49,6 +61,8 @@ Progress in four stages. Do not skip a stage because the next one looks more int
 
 ## Architecture decisions in this phase
 
+- [ ] **Optional section review.** Review the options and trade-offs that apply to FinanceTracker’s architecture.
+
 ### ADR-005 — Terraform layout, state backends and environment separation
 - **Problem:** How should Terraform be organised so it survives two clouds, six AWS accounts, several environments and eventually consumer teams?
 - **Options:** (a) one root per environment with everything in it; (b) workspaces per environment; (c) Terragrunt; (d) plain Terraform with `live/<cloud>/<account>/<env>/<component>` roots and versioned modules.
@@ -56,6 +70,8 @@ Progress in four stages. Do not skip a stage because the next one looks more int
 - **Trade-offs:** more roots to wire and apply in order (captured in the `Makefile`); Terragrunt would remove boilerplate but hides mechanics you must learn first — revisit in M17. Workspaces rejected: same code and backend for all environments, easy to apply to the wrong one, no per-environment access control on state.
 
 ## Hands-on labs
+
+- [ ] **Optional section review.** Review the lab outcomes and identify any checks that could support the FinanceTracker work.
 
 1. **Codify the manual build.** Rebuild M04's environment entirely in Terraform in a fresh VPC, cut traffic over, then destroy the hand-built one. Diff `manual-build-log.md` against the code: that page is the argument for IaC.
 2. **`count` vs `for_each`.** Create subnets with `count`, remove the middle one, read the plan. Refactor to `for_each` with `moved` blocks so the plan shows **no changes**.
@@ -70,7 +86,9 @@ Progress in four stages. Do not skip a stage because the next one looks more int
 
 ## Project implementation
 
-- `platform/modules/`: `tags`, `aws-account-baseline` (budgets, CloudTrail settings, default EBS encryption, S3 Block Public Access), `aws-network`, `aws-rds`, `aws-alb-service` (ALB, target group, listener, certificate, DNS record), `aws-ec2-service` (launch template + ASG running the systemd unit), `aws-sqs-queue` (queue + DLQ + alarms). Each with a README, example, variables with validation, outputs, and tests.
+- [ ] **Optional section review.** Compare the proposed implementation with the FinanceTracker components in scope.
+
+- Write modules for the approved AWS account baseline, network, EC2 host, storage, and DNS used by FinanceTracker. Document module inputs, outputs, tests, and ownership.
 - `platform/live/aws/<account>/<env>/<component>/` roots for `shared-services` (state bucket, ECR placeholder) and `workloads-dev` (network, data, app); `workloads-prod` roots exist but are applied only in soak windows.
 - The Organization, OUs, SCPs and Identity Center permission sets imported into `platform/live/aws/management/global/org/` with `import` blocks — the hand-built structure becomes code without recreation.
 - Tag module applied everywhere; `managed-by=terraform`.
@@ -80,6 +98,8 @@ Progress in four stages. Do not skip a stage because the next one looks more int
 - `docs/platform/terraform-review-checklist.md` — what a reviewer must check in every plan (replacements, IAM widening, public exposure, deletion of stateful resources, cost delta).
 
 ## Engineering problems to hit deliberately
+
+- [ ] **Optional section review.** Review the listed failure symptoms and the signals that could distinguish their causes.
 
 | Problem | How to cause it | What you should learn |
 |---|---|---|
@@ -94,25 +114,31 @@ Progress in four stages. Do not skip a stage because the next one looks more int
 
 ## Troubleshooting exercises
 
+- [ ] **Optional section review.** Walk through the diagnostic steps for a relevant example using the evidence described.
+
 - **S05 — "Terraform says it cannot acquire the state lock, and nobody is running it."** Decide whether it is safe to unlock, prove it, act. Then: "state is corrupted after an interrupted apply" — recover from versioning. Full incident write-up: `docs/incidents/INC-003-terraform-state.md`.
 - **S06 — "The nightly plan shows changes nobody made."** (Run the drift check by hand for now; M07 automates it.) Find *who* changed it in CloudTrail and *why* before deciding reconcile vs adopt.
 - **S07 — "The PR plan wants to replace the database."** Explain which attribute forced it and the safe way to make the change (e.g. snapshot, blue/green, or accept a different attribute).
 - **"`make up` works on Tuesday and fails on Saturday."** Hidden cause: an unpinned provider or module minor version changed behaviour. Find it from the lock file history.
 
-## Deliverables
+## Runway deliverables
 
-- [ ] Every M04 resource recreated in Terraform; hand-built resources deleted; Org/SCP/Identity Center imported
-- [ ] `platform/modules/*` with READMEs, validations, outputs and `terraform test` coverage
-- [ ] `platform/live/aws/...` roots with remote state (S3, `use_lockfile`, versioning, KMS)
-- [ ] `make up` / `make down` / `make tf-check`
-- [ ] Two conftest rules on plan JSON (required tags; no `0.0.0.0/0` ingress except on the ALB)
-- [ ] `docs/runbooks/terraform-state-recovery.md`, `docs/runbooks/terraform-drift.md`, `docs/platform/terraform-review-checklist.md`
-- [ ] ADR-005
-- [ ] `docs/incidents/INC-003-terraform-state.md`
+- [ ] **Optional section review.** Identify which example artifacts are useful references for the FinanceTracker deliverables.
 
-## Completion criteria
+- FinanceTracker’s M04 resources imported or reconciled in Terraform, with a reviewed plan that preserves service endpoints and data
+- `platform/modules/*` with READMEs, validations, outputs and `terraform test` coverage
+- `platform/live/aws/...` roots with remote state (S3, `use_lockfile`, versioning, KMS)
+- `make up` / `make down` / `make tf-check`
+- Two conftest rules on plan JSON (required tags; no `0.0.0.0/0` ingress except on the ALB)
+- `docs/runbooks/terraform-state-recovery.md`, `docs/runbooks/terraform-drift.md`, `docs/platform/terraform-review-checklist.md`
+- ADR-005
+- `docs/incidents/INC-003-terraform-state.md`
 
-- `make down && make up ENV=dev` rebuilds the full dev environment in under 25 minutes, and the API passes the smoke test afterwards (measured, twice).
+## Runway completion criteria
+
+- [ ] **Optional section review.** Compare the example criteria with the verification evidence required for the FinanceTracker tasks.
+
+- Reproduce the approved infrastructure and verify the FinanceTracker smoke checks in an isolated environment. Record the time and recovery evidence.
 - `terraform plan` on every root shows no changes immediately after apply (no perpetual diffs).
 - Given five plan excerpts, identify every destructive change in under five minutes.
 - Refactor a resource into a module and between roots with zero replacements, using `moved`/`import`/`removed`.
@@ -122,11 +148,15 @@ Progress in four stages. Do not skip a stage because the next one looks more int
 
 ## Mentor checkpoints
 
+- [ ] **Optional section review.** Review the prompts and capture any questions relevant to the current work.
+
 - **Design review:** bring the module interfaces (README first, no code) and ADR-005. Expect: "Which inputs are really implementation details?", "What happens when prod needs a different NAT strategy from dev?"
 - **Code review:** the `aws-network` module and its tests. The mentor checks for leaky inputs, missing validation, outputs consumers should not depend on, and untested logic.
 - **The failure I'll inject after you think you're done:** a state problem that appears mid-apply in a shared root. You will need to decide under time pressure what is safe.
 
 ## Resources
+
+- [ ] **Optional section review.** Consult a listed resource for a concept or task in this milestone.
 
 - Yevgeniy Brikman, *Terraform: Up & Running* (3rd ed.) — ch. 3 (state), ch. 4 (modules), ch. 5 (tips and tricks: loops, conditionals, zero-downtime), ch. 8 (production-grade code), ch. 9 (testing).
 - Terraform docs — "State" (purpose, locking, remote state, sensitive data), "Backend type: s3" (the `use_lockfile` section), "Refactoring" (`moved`), "Import" (`import` blocks), "Tests" (`terraform test`), "Lifecycle meta-argument".
@@ -135,6 +165,8 @@ Progress in four stages. Do not skip a stage because the next one looks more int
 - HashiCorp tutorial "Manage resources in Terraform state" (state `mv`/`rm`/`import` hands-on).
 
 ## Estimate vs actual
+
+- [ ] **Optional section review.** Review the estimate and compare it with measured effort or cost when available.
 
 | | Hours | Cost |
 |---|---|---|

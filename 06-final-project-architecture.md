@@ -1,6 +1,6 @@
 # Section 6 — Final Project Architecture
 
-This is Runway at v6 (month ~24). You do not build it all at once: [Section 5 §5](05-production-project-proposal.md#5-evolution-how-runway-grows) shows how it grows. Three views, because one diagram of a real platform is either unreadable or dishonest:
+The first FinanceTracker deployment target is one EC2 instance. In the production Compose configuration, Caddy serves the built Vue frontend and proxies `/api` to FastAPI. The backend connects to PostgreSQL on the Compose network. The views below illustrate a later platform design, including EKS and optional M19 AI tooling. [Deployment evolution](05-production-project-proposal.md#5-evolution-how-runway-grows)
 
 1. **Runtime view**: how a request and a job flow through the system
 2. **Delivery / control-plane view**: how a change reaches production
@@ -24,11 +24,9 @@ flowchart TB
     subgraph AWS["AWS — workloads-prod account, 3 AZs"]
         alb["ALB<br/>(AWS LB Controller)<br/>ACM TLS"]
         subgraph EKS["EKS — Karpenter · Pod Identity · ESO · Argo CD"]
-            cargo["cargo-api<br/>FastAPI"]
-            sim["carrier-sim"]
-            eta["eta-worker"]
+            frontend["FinanceTracker frontend<br/>Vue + proxy"]
+            backend["FinanceTracker backend<br/>FastAPI"]
             ins["insights-worker"]
-            redis["Redis<br/>(StatefulSet)"]
             fin["finops-collector<br/>CronJob"]
             subgraph OBSNS["platform node pool"]
                 otel["OTel Collector"]
@@ -40,7 +38,7 @@ flowchart TB
             end
         end
         rds["RDS PostgreSQL<br/>PITR · Multi-AZ in HA window"]
-        sqs["SQS<br/>eta-jobs · shipment-exceptions<br/>+ DLQs"]
+        sqs["SQS<br/>Optional synthetic insight requests + DLQ"]
         s3["S3<br/>backups · Loki/Tempo · artefacts"]
         amp["Amazon Managed<br/>Prometheus"]
         sm["Secrets Manager"]
@@ -71,22 +69,19 @@ flowchart TB
 
     user --> r53
     r53 --> cf
-    r53 --> waf --> alb --> cargo
+    r53 --> waf --> alb --> frontend -->|/api| backend
     cf -->|/api| alb2 --> gw --> bff
     eng -->|MCP client| gw --> fd
 
-    cargo --> rds
-    cargo --> redis
-    cargo --> sim
-    cargo -->|publish| sqs
-    sqs --> eta --> rds
+    backend --> rds
+    producer["Approved synthetic insight producer"] --> sqs
     sqs --> ins -->|HTTPS + Entra token| gw
     gw --> aig
     aig --> aoai
     aig -.->|fallback, federated IAM| br
     aig --> redis2["Redis<br/>(AKS)"]
 
-    cargo -.-> otel
+    backend -.-> otel
     otel -->|metrics| amp
     otel --> loki
     otel --> tempo
@@ -104,7 +99,7 @@ flowchart TB
     fd -->|read| tempo
 
     lam --> rds
-    sm -.->|ESO| cargo
+    sm -.->|ESO| backend
     kv -.->|ESO| aig
     vm -.->|Arc + SSM| AZ
     k3s -.->|Arc| AZ
@@ -119,9 +114,9 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-    dev["Engineer"] -->|PR| app["workload repo<br/>(or template-derived repo)"]
+    dev["Engineer"] -->|PR| app["FinanceTracker repository"]
     dev -->|request form| portal["runway-portal"]
-    portal -->|opens PR| plat["runway-platform repo<br/>modules · live · policy · gitops"]
+    portal -->|opens PR| plat["CloudOps repository<br/>modules · live · policy · gitops"]
 
     subgraph GHA["GitHub Actions — reusable workflows"]
         bsp["build-sign-push<br/>test · scan · SBOM · cosign"]
@@ -229,7 +224,7 @@ The test every component had to pass is the same one: **name the JD requirement 
 |---|---|
 | **RDS PostgreSQL** | Real managed data: backups, PITR, parameter groups, connection limits, maintenance windows, Multi-AZ failover, major-version upgrades (an EOL exercise). Half the continuity curriculum lives here. |
 | **Redis** | Cache for the read-heavy tracking endpoint, and counters for `ai-gateway` rate limits and quotas. Runs in-cluster for cost; the ADR states that production would use ElastiCache or Azure Managed Redis. |
-| **SQS + DLQs** | Decouples slow or variable work (ETA recompute, AI summaries) from request latency. Teaches backpressure, visibility timeouts and poison messages. |
+| **SQS + DLQ** | Optional M19 platform example. Decouples approved synthetic AI insight jobs from FinanceTracker request latency and demonstrates backpressure and redrive. |
 | **S3 / Azure Blob** | Terraform state (S3 with native locking, Blob with leases), backups, telemetry storage, artefacts. Lifecycle policies are a cheap FinOps lesson. |
 
 ### Observability and operations
@@ -280,7 +275,7 @@ Each of these is a full ADR in `docs/adr/`. This is the one-screen version you s
 | 003 | Many accounts need consistent guardrails | Control Tower · raw Organizations + Terraform · single account | **Organizations + OUs + SCPs in Terraform** | More work than Control Tower, but every control is visible and reviewable. Control Tower is taught conceptually. |
 | 004 | Cross-cloud and on-prem routing needs non-overlapping space | Ad hoc CIDRs · planned supernets | **AWS 10.10/16 dev, 10.20/16 prod, Azure 10.30/16, on-prem 10.40/16** | Up-front planning. Overlap discovered later is almost impossible to fix. |
 | 005 | State must be shared, locked, isolated | One state · workspaces · directory per env/component · Terragrunt | **Directory per `<cloud>/<account>/<env>/<component>`; S3 native locking; Azure Blob leases** | More roots to manage. In return: small blast radius and fast plans. |
-| 007 | First containerised runtime for CI/CD | EC2 · ECS Fargate · straight to EKS | **ECS Fargate first** | You migrate later. That is intentional: the migration is itself the lesson. |
+| 007 | FinanceTracker CI/CD target | EC2 Compose · ECS Fargate · EKS | Use the verified EC2 Compose release baseline | Promote by digest and verify rollback. Revisit the runtime when requirements change. |
 | 008 | Many services, multi-cloud, platform add-ons | Stay on ECS · EKS | **Migrate to EKS with weighted target groups, zero downtime** | Higher operational load. Accepted because the JD names EKS/AKS and the platform needs Kubernetes-level extensibility. |
 | 009 | Traffic entry; ingress-nginx is retired | ingress-nginx · ALB via LB Controller · Envoy Gateway · cloud-native gateway on AKS | **ALB on EKS; Envoy Gateway (Gateway API) on AKS** | Two patterns to operate, chosen on purpose so you can compare them. An EOL replacement exercise comes with it. |
 | 010 | Node capacity that follows demand | Cluster Autoscaler · Karpenter · EKS Auto Mode | **Karpenter** | More to operate than Auto Mode, but you understand every scaling decision. Auto Mode is documented as what you might choose at work. |
@@ -307,8 +302,8 @@ Each of these is a full ADR in `docs/adr/`. This is the one-screen version you s
 
 Interviewers ask you to trace a request. Practise these until you can draw them on a whiteboard, including the failure points, without hesitating.
 
-**Path 1: user reads a shipment (synchronous, AWS).**
-Browser → Route 53 → (WAF) → ALB (TLS, ACM) → target group → pod IP (VPC CNI) → `cargo-api` → Redis (cache hit returns) → RDS on a miss → response. Trace spans at every hop go to Tempo.
+**Path 1 — A user loads the FinanceTracker dashboard.**
+For the EC2 Compose baseline, the browser reaches Caddy over HTTPS. Caddy proxies `/api/dashboard/summary` to FastAPI as `/dashboard/summary`. FastAPI verifies the session, queries PostgreSQL, and returns the aggregate summary. A later EKS target adds a managed gateway upstream of the frontend.
 *Failure points:* DNS record (S01), certificate (S03), SG on targets (S02), target health/readiness (S10, S12), cache stampede, connection pool (S18), CPU throttling (S19).
 
 **Path 2: portal request for a new service (self-service).**
@@ -316,7 +311,7 @@ Browser → CloudFront (SPA) → `/api` → Azure LB → Envoy Gateway → porta
 *Failure points:* token audience, GitHub App permissions, conftest deny (S28), module version mismatch, leaky abstraction (S30).
 
 **Path 3: cross-cloud async AI summary.**
-`cargo-api` records a shipment exception → publishes to SQS `shipment-exceptions` → `insights-worker` (EKS) receives → exchanges its projected service-account token (EKS OIDC issuer) for an Entra token via federated credential → HTTPS to AKS Envoy Gateway → `ai-gateway` validates the token and checks the team quota in Redis → cache lookup → Azure OpenAI over the private endpoint (managed identity) with timeout → **on 429/timeout:** circuit breaker opens → Bedrock via AKS-issuer → IAM federation → **on failure:** non-AI fallback (rule-based category) → structured output validated against schema → metered (tokens, cost, prompt/model version) → response → worker writes to RDS → message deleted. On repeated failure → DLQ → alert.
+In the optional M19 example, an isolated producer submits an approved synthetic insight request to SQS. The EKS worker calls the AKS AI gateway using federated identity. The gateway checks quota, selects the primary model or fallback, and validates the structured response. The worker stores the result in its approved test datastore. Repeated failures go to the DLQ. The FinanceTracker request path stays independent of this queue.
 *Failure points:* federation subject/audience (S25), private endpoint DNS (S24), 429 and retry storm (S31), cost spike (S32), schema validation failure, visibility timeout shorter than the call (the message is processed twice).
 
 **Path 4: a change reaching production.**

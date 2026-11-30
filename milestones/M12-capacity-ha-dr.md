@@ -4,13 +4,25 @@
 
 ---
 
+## FinanceTracker tasks
+
+- [ ] Run representative load tests in an isolated environment and record throughput, latency, errors, and the limiting resource.
+- [ ] Set capacity thresholds, resource limits, and scaling targets using the test results. Verify scaling behavior against a repeatable workload.
+- [ ] Choose and verify the applicable high-availability design for compute and data. Record the behavior observed during a planned maintenance action or controlled non-production check.
+- [ ] Configure backups and restore FinanceTracker data to an isolated target. Verify data integrity and measure recovery time and recovery point.
+- [ ] Publish the capacity plan and recovery runbook with measured limits, alert thresholds, ownership, and continuity targets.
+
 ## Why this phase exists
+
+- [ ] **Optional section review.** Identify the FinanceTracker goal this phase supports.
 
 The JD requires that *"the developed architecture/solution meets service-level requirements in terms of expected availability, capacity, continuity, security, performance, and reliability"*, and names **resilience** among the cloud best practices. Senior engineers are asked for numbers: *how much traffic can it take, what fails first, how long to recover, how much data do we lose.* This milestone produces those numbers by measuring them.
 
 It follows M11 because every load test that finds a limit and every DR drill is run as an incident, with the records and roles you now have. Doing it before the platform phases (M17+) means the golden path inherits tested defaults: resource requests from measurements, PDBs, topology spread, backup policy.
 
 ## Concepts to learn
+
+- [ ] **Optional section review.** Connect the concepts needed for this phase to a FinanceTracker task.
 
 **Capacity and performance**
 - **Open versus closed load models.** A closed model (fixed virtual users) hides queueing, because users slow down when the system does. An open model (fixed arrival rate) is what the internet does to you. k6's `constant-arrival-rate` / `ramping-arrival-rate` executors.
@@ -35,23 +47,27 @@ It follows M11 because every load test that finds a limit and every DR drill is 
 
 ## Architecture decisions in this phase
 
+- [ ] **Optional section review.** Review the options and trade-offs that apply to FinanceTracker’s architecture.
+
 **ADR-014 DR strategy: backup-restore + pilot light; cross-cloud DR rejected.**
 
 | | |
 |---|---|
 | **Problem** | Runway needs defined RTO/RPO per tier and a *tested* way to meet them on a learner's budget |
 | **Options** | (a) Backup & restore only, same region. (b) **Backup & restore with cross-region copies + pilot light** (network, IAM, ECR replication, Terraform ready in region B; data restored on demand). (c) Warm standby EKS in region B. (d) Multi-region active/active. (e) Cross-cloud DR to Azure |
-| **Decision** | (b). Tier-1 (`cargo-api` + RDS): target RTO ≤ 2 h, RPO ≤ 15 min in-region (PITR), RPO ≤ 24 h cross-region (snapshot copy). Measured, then targets adjusted to what you actually achieved |
+| **Decision** | Use the approved FinanceTracker recovery tier. Set targets for the PostgreSQL data and earliest usable application restore, then compare them with a measured backup recovery. |
 | **Trade-offs** | Regional RTO is dominated by EKS + add-on bootstrap time (measure it). (c) and (d) are priced and described but not built, honestly labelled. (e) is rejected: data gravity, doubled operational surface, and a cross-cloud data path whose cost and consistency problems outweigh the benefit for this workload. Say this in the interview; it is a senior answer |
 
 Also record (in the capacity plan, no ADR number) the decision on **connection management**: in-app pool sizing versus RDS Proxy versus PgBouncer sidecar, informed by S18 from M11.
 
 ## Hands-on labs
 
-1. **Predict, then measure.** Use Little's Law to predict the throughput at which cargo-api's 20-connection pool saturates at 30 ms query time. Run k6 with an open model, ramping arrival rate. Plot p50/p95/p99 and error rate against arrival rate. Compare with your prediction.
+- [ ] **Optional section review.** Review the lab outcomes and identify any checks that could support the FinanceTracker work.
+
+1. **Predict, then measure.** Use FinanceTracker’s configured connection-pool limits and observed query times to estimate saturation. Compare the prediction with an isolated load test.
 2. **Bottleneck iteration ×3.** At the knee, identify the saturating resource using USE on each component. Fix it (pool size, Redis caching of the read-heavy route, worker concurrency, HPA target). Re-run. Record the sequence. **The progression is the lesson.**
 3. **Scaling latency.** Drive a step from 20% to 150% of capacity. Time from overload → HPA decision → pods Pending → Karpenter node Ready → pods Ready. Tune it (smaller images, pre-pulled images, `minReplicas`, HPA `behavior`). Decide what headroom that latency requires.
-4. **Throttling without an alarm (S19).** Re-enable CPU limits on cargo-api, run load, and watch p99 rise while CPU utilisation looks moderate. Detect it with the throttling ratio panel, not CPU %.
+4. **CPU throttling (S19).** Compare FinanceTracker backend latency, CPU usage, and throttling metrics during a representative load test in isolation.
 5. **Quota wall.** Lower the Karpenter NodePool `limits` (and/or request an instance family you have zero quota for) during a scale-out. Read what fails where.
 6. **AZ failure.** Run 3 replicas with topology spread across 3 AZs, and a Multi-AZ RDS **in a timeboxed window**. Simulate AZ loss: cordon and drain all nodes in one AZ, and trigger RDS reboot with failover. Measure user-visible errors and duration.
 7. **Point-in-time restore.** Delete a table's rows, PITR to a new instance 5 minutes earlier, and recover *only those rows* back. Then do a whole-DB restore. Time both.
@@ -61,15 +77,19 @@ Also record (in the capacity plan, no ADR number) the decision on **connection m
 
 ## Project implementation
 
-- `platform/loadtest/`: k6 scripts for three paths (read-heavy tracking, write shipment + enqueue, mixed), open model, thresholds as pass/fail. The optional `loadtest` workflow runs a short k6 smoke with thresholds as a **performance gate** in the pipeline.
+- [ ] **Optional section review.** Compare the proposed implementation with the FinanceTracker components in scope.
+
+- `platform/loadtest/` can cover dashboard reads, synthetic transaction writes, and mixed traffic in an isolated environment. Set thresholds from measured results.
 - `docs/capacity/`: at least three load test reports (environment, traffic model, rates, percentiles, saturating resource, change made) and **`capacity-plan.md`**. It covers: measured ceiling per path and the limiting resource, the scaling latency, headroom policy, quotas that would need raising and their lead time, the forecast trigger ("at X req/s we need Y"), and cost per 1k requests at 30/60/90% utilisation.
 - HPA targets, resource requests and pool sizes changed **to the measured values**, with the evidence linked in commit messages.
 - Topology spread + PDBs everywhere in `runway-service` defaults. Multi-AZ RDS as a flag, on in prod windows only (cost noted).
-- AWS Backup plan (cross-account to `security` or a dedicated backup vault, cross-region copy), `backup-verify` Lambda, Route 53 health checks and a failover record for `cargo.<domain>` (pilot-light pattern).
-- `docs/continuity/`: `service-tiers.md` (RTO/RPO per service), `disaster-recovery.md` (dependency-ordered runbook with **measured** timings from two runs), `database-restore.md`, `region-failover.md` (with what was simulated versus executed, labelled honestly), and a BIA-lite (what the business loses per hour of outage, even if invented for a cargo tracker; the method is what counts).
+- Use the selected PostgreSQL backup mechanism and verify an isolated restore. Add a DNS failover path only if the approved FinanceTracker recovery design needs it.
+- `docs/continuity/` holds service tiers, a recovery runbook with measured timings, and a PostgreSQL restore procedure. Record what downtime or data loss would prevent a FinanceTracker user from doing.
 - README numbers: max sustained rate + limiting resource, RTO/RPO measured, AZ-loss impact.
 
 ## Engineering problems to hit deliberately
+
+- [ ] **Optional section review.** Review the listed failure symptoms and the signals that could distinguish their causes.
 
 | Problem | How to cause it | What you should learn |
 |---|---|---|
@@ -82,6 +102,8 @@ Also record (in the capacity plan, no ADR number) the decision on **connection m
 
 ## Troubleshooting exercises
 
+- [ ] **Optional section review.** Walk through the diagnostic steps for a relevant example using the evidence described.
+
 Full write-up (Detection → Investigation → Mitigation → Root Cause → Permanent Fix → Prevention) for each:
 
 - **S19, "Latency high, CPU looks fine".** Injected blind by re-adding a CPU limit through a "harmless" chart change.
@@ -91,17 +113,21 @@ Full write-up (Detection → Investigation → Mitigation → Root Cause → Per
 - **Traffic exceeds capacity.** k6 beyond the knee as a surprise game day. Decide whether to shed load or scale out, and justify it with the capacity plan.
 - **Problem record:** "Our recovery depends on components that live in the failure domain" (observability, state bucket, CI runners). This is PRB-00x with the permanent-fix options and their costs.
 
-## Deliverables
+## Runway deliverables
 
-- [ ] k6 scripts + ≥3 load test reports showing the bottleneck progression
-- [ ] `docs/capacity/capacity-plan.md` with measured ceiling, scaling latency, quotas, cost per 1k requests
-- [ ] Resource/HPA/pool settings derived from measurements
-- [ ] AWS Backup plan, `backup-verify` Lambda + alert, Route 53 failover record
-- [ ] `docs/continuity/*` with **two** timed executions of the DR runbook
-- [ ] ADR-014
-- [ ] Incident records S19, S21, S22, S23; one PRB
+- [ ] **Optional section review.** Identify which example artifacts are useful references for the FinanceTracker deliverables.
 
-## Completion criteria
+- k6 scripts + ≥3 load test reports showing the bottleneck progression
+- `docs/capacity/capacity-plan.md` with measured ceiling, scaling latency, quotas, cost per 1k requests
+- Resource/HPA/pool settings derived from measurements
+- AWS Backup plan, `backup-verify` Lambda + alert, Route 53 failover record
+- `docs/continuity/*` with **two** timed executions of the DR runbook
+- ADR-014
+- Incident records S19, S21, S22, S23; one PRB
+
+## Runway completion criteria
+
+- [ ] **Optional section review.** Compare the example criteria with the verification evidence required for the FinanceTracker tasks.
 
 - You state the maximum sustainable request rate for each path, the resource that limits it, and the next bottleneck after that. You show the reports.
 - The capacity plan predicts a scale event (for example "2× traffic") and a test confirms the prediction within ±20%.
@@ -113,12 +139,16 @@ Full write-up (Detection → Investigation → Mitigation → Root Cause → Per
 
 ## Mentor checkpoints
 
+- [ ] **Optional section review.** Review the prompts and capture any questions relevant to the current work.
+
 - **Before you build:** your Little's Law prediction and your RTO/RPO tiers with the cost of each. I will ask you to justify the tier-1 targets in business terms.
 - **During:** load test report #1 and #3 side by side. What moved, and why.
 - **Questions I will ask:** Why is replication not a backup? What is your RTO dominated by, and what would it cost to halve it? What does a PDB protect against, and what does it not? Where do your Terraform state and your dashboards live during a regional outage?
 - **The failure I will inject:** during your DR drill, a dependency your runbook assumes is available will not be.
 
 ## Resources
+
+- [ ] **Optional section review.** Consult a listed resource for a concept or task in this milestone.
 
 1. **AWS Well-Architected, Reliability Pillar:** *Foundations (service quotas)*, *Workload architecture*, *Failure management → Plan for disaster recovery* and the whitepaper *Disaster Recovery of Workloads on AWS* (the four strategies).
 2. **Grafana k6 docs:** *Using k6 → Scenarios → Executors* (arrival-rate executors) and *Thresholds*.
@@ -127,6 +157,8 @@ Full write-up (Detection → Investigation → Mitigation → Root Cause → Per
 5. **Amazon RDS User Guide:** *Backing up and restoring*, *Multi-AZ deployments*; **AWS Backup:** *Cross-Region and cross-account backup*.
 
 ## Estimate vs actual
+
+- [ ] **Optional section review.** Review the estimate and compare it with measured effort or cost when available.
 
 | | Hours | Cost |
 |---|---|---|

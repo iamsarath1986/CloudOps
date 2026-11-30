@@ -4,19 +4,31 @@
 
 ---
 
+## FinanceTracker tasks
+
+- [ ] Instrument FinanceTracker with metrics, structured logs, and distributed traces. Verify one request can be followed across the application and its database dependency.
+- [ ] Configure collection, retention, and access controls. Verify telemetry arrives in the intended backends and excludes private financial data.
+- [ ] Create dashboards for request rate, errors, latency, resource saturation, and database health. Compare dashboard results with observed application traffic.
+- [ ] Configure actionable alerts and link runbooks. Verify notification delivery with test events or normal threshold observations.
+- [ ] Use the three telemetry signals to investigate an observed service issue or performance change. Record the evidence behind the diagnosis.
+
 ## Why this phase exists
+
+- [ ] **Optional section review.** Identify the FinanceTracker goal this phase supports.
 
 The JD asks for *"experience with monitoring, logging, observability and troubleshooting across application and cloud infrastructure layers"* and requires you to *"collaborate with other IT Technology teams to implement ongoing monitoring of the relevant technology to ensure Level 1 and Level 2 incidents are configured within EMS"*. You cannot run incident management (M11), capacity work (M12) or FinOps (M16) on a system you cannot see. An incident against a system with no telemetry is just confusion.
 
-It sits after EKS because there is now a real, multi-hop system: browser → CloudFront/ALB → pod → Redis/RDS/SQS → worker → carrier-sim. It sits before operations because every alert you build here becomes the entry point to a drill in M11.
+It follows the deployment milestones so that the traces and metrics describe a real path: browser → frontend or gateway → FastAPI → PostgreSQL. Use those signals to support operations in M11.
 
 ## Concepts to learn
+
+- [ ] **Optional section review.** Connect the concepts needed for this phase to a FinanceTracker task.
 
 **The signals and what each is for**
 - **Metrics** for trends, aggregation and alerting. **Logs** for detail about discrete events. **Traces** for causality across hops. **Profiles** get a mention, as the fourth signal. Know which question each one answers cheaply and which it cannot answer at all.
 - **RED** (rate, errors, duration) for request-driven services, and **USE** (utilisation, saturation, errors) for resources: nodes, connection pools, queues, NAT, RDS.
 - **Percentiles versus averages.** Histograms and bucket boundaries. Why you cannot average percentiles across pods, and why p99 is a real customer.
-- **Cardinality.** Every unique label combination is a time series. A `shipment_id` label is a memorable bill, and in a managed Prometheus it is literally metered.
+- **Cardinality.** Every unique label combination is a time series. Use bounded labels such as route templates and status classes. Keep individual transaction IDs out of metric labels.
 
 **How the pipeline works internally**
 - **OpenTelemetry:** SDKs (auto- and manual instrumentation), the data model (resource attributes, spans, span events, metrics instruments), **W3C `traceparent` context propagation**, and propagation *through SQS message attributes*. The Collector: receivers → processors (batch, memory_limiter, k8sattributes, attributes/redaction, tail sampling) → exporters. Agent (DaemonSet) versus gateway (Deployment) topology.
@@ -34,6 +46,8 @@ It sits after EKS because there is now a real, multi-hop system: browser → Clo
 
 ## Architecture decisions in this phase
 
+- [ ] **Optional section review.** Review the options and trade-offs that apply to FinanceTracker’s architecture.
+
 **ADR-012 Observability architecture.**
 
 | | |
@@ -45,9 +59,11 @@ It sits after EKS because there is now a real, multi-hop system: browser → Clo
 
 ## Hands-on labs
 
-1. **Instrument and read a waterfall.** Auto-instrument `cargo-api` (FastAPI, SQLAlchemy, Redis, httpx), fire one request, and read the trace. Find the hop you guessed wrong. *Proves: traces show causality.*
-2. **Break propagation across SQS.** Publish a job without injecting `traceparent` into the message attributes and watch the worker start orphan traces. Fix it with manual propagation. *Proves: async boundaries are where tracing breaks.*
-3. **Cardinality bomb.** Add `shipment_id` as a metric label, generate traffic, and watch active series in AMP (and the cost estimate) climb. Remove it and write the rule into `platform/observability/README.md`. *Proves: labels are a budget.*
+- [ ] **Optional section review.** Review the lab outcomes and identify any checks that could support the FinanceTracker work.
+
+1. **Instrument and read a waterfall.** Use a FinanceTracker dashboard request through FastAPI and SQLAlchemy. Read the trace and compare the time spent in application and database spans.
+2. **Check trace propagation.** Follow an approved synthetic request through the proxy, FastAPI, and database spans. Review queue context propagation if an asynchronous workload enters scope.
+3. **Label review.** Estimate how many series an unbounded transaction ID would create. Verify the exported metrics use bounded labels and contain no individual record IDs.
 4. **Percentile lies.** Average the per-pod p95s and compare with `histogram_quantile` over the summed buckets. Then change the bucket boundaries and watch the "p99" move. *Proves: histograms are a design decision.*
 5. **Query library.** Write ten PromQL/LogQL/TraceQL queries you will reuse: error ratio by route, p95 by route, 5xx by upstream, pod restarts, CPU throttling ratio, SQS age of oldest message, DB connection saturation, slowest spans by service, logs for a trace ID, deploy markers. Save them in `platform/observability/queries/`. **flightdeck calls exactly these in M20.**
 6. **Redaction.** Put an email address into a span attribute and a log line. Find it in Tempo and Loki. Add a Collector redaction processor and a logging filter. Prove it is gone. *Proves: telemetry is data subject to governance.*
@@ -57,19 +73,23 @@ It sits after EKS because there is now a real, multi-hop system: browser → Clo
 
 ## Project implementation
 
+- [ ] **Optional section review.** Compare the proposed implementation with the FinanceTracker components in scope.
+
 - OTel SDK in every Runway workload. Resource attributes `service.name`, `service.version` (image digest), `deployment.environment`, `runway.owner`. Log schema enforced by a shared logging config.
 - `platform/modules/observability`: AMP workspace, IAM for remote-write (Pod Identity), S3 buckets with lifecycle rules for Loki/Tempo, Grafana OSS on the `platform` Karpenter node pool with Entra-ready OIDC login stubbed to IAM Identity Center for now. Also an OTel Collector agent DaemonSet + gateway Deployment with memory_limiter, k8sattributes, redaction, and tail sampling (keep 100% of errors and traces over 500 ms, sample 10% of the rest).
 - `platform/observability/`: dashboards as code (Grafana JSON or Jsonnet/Grafonnet):
   - **User experience:** RED per route, SLI panels.
   - **Workload health:** restarts, throttling, memory versus limit, pool saturation, queue depth/age.
-  - **Dependencies:** RDS, Redis, SQS, carrier-sim, AWS API errors.
+  - **Dependencies:** PostgreSQL latency and connections, proxy upstream errors, and any cloud API calls actually in scope.
   - **Platform:** nodes, Karpenter, add-on health, Collector/Loki/Tempo self-metrics.
   - **Cost & capacity:** placeholder panels, filled in by M12 and M16.
 - **Deploy markers:** the `deploy` workflow writes a Grafana annotation with the digest and PR, so "did something just change?" is visible on every graph.
-- Alert rules as code: availability and latency SLI alerts for `cargo-api` (simple thresholds for now; burn-rate alerts in M11), SQS age, absence-of-data, TLS certificate expiry < 21 days, and pod restart rate. Each alert carries labels `severity`, `tier` (placeholder for L1/L2 in M11) and `runbook_url`. **No alert without a runbook.**
+- Track FinanceTracker’s availability and latency, dependency health, TLS expiry, and service restarts. Link each alert to its operational runbook.
 - Native: VPC Flow Logs to S3 (queried with Athena on demand), ALB access logs, RDS Performance Insights (free tier), and CloudWatch as a Grafana data source.
 
 ## Engineering problems to hit deliberately
+
+- [ ] **Optional section review.** Review the listed failure symptoms and the signals that could distinguish their causes.
 
 | Problem | How to cause it | What you should learn |
 |---|---|---|
@@ -82,22 +102,28 @@ It sits after EKS because there is now a real, multi-hop system: browser → Clo
 
 ## Troubleshooting exercises
 
-- **S16, "p95 latency up 6×, errors flat".** Inject 400 ms into carrier-sim. Detection must come *from your alert*, not from you knowing. Full write-up: traces → metrics → logs, in that order. Record every rejected hypothesis (database, throttling, recent deploy). Finding: "we had no dependency-latency alert".
+- [ ] **Optional section review.** Walk through the diagnostic steps for a relevant example using the evidence described.
+
+- **S16, “Tail latency rises while errors stay flat.”** Compare FinanceTracker traces, database timings, and recent deploys. Use test or recorded traces when the deployed system is healthy.
 - **S17, "Dashboards go quiet".** Two variants: the Collector crash-loops on memory, or AMP remote-write returns 403 after an IAM change. Full write-up. The finding is always about detection.
-- **"Some requests are slow, only from one AZ".** Karpenter placed the Redis pod in another AZ from most callers. Find it from span attributes (`k8s.node.name`, zone) plus node labels.
+- **"Only requests from one availability zone are slow."** Compare database, network, and placement evidence for the affected backend replicas.
 - **"5xx on the ALB, the app says it served 200".** Target deregistration during a deploy (a regression of M09 lab 5). Prove it from ALB logs + deploy marker + pod lifecycle events.
 
-## Deliverables
+## Runway deliverables
 
-- [ ] OTel instrumentation in all workloads; the log schema documented in `platform/observability/README.md`
-- [ ] `platform/modules/observability` + Collector, Loki, Tempo, Grafana, AMP as code
-- [ ] Five dashboards and all alert rules as code; the query library (`platform/observability/queries/`)
-- [ ] One runbook per alert in `docs/runbooks/` (linked from `runbook_url`)
-- [ ] ADR-012
-- [ ] Incident records for S16 and S17
-- [ ] README screenshot: one full trace from ALB to RDS and SQS to worker
+- [ ] **Optional section review.** Identify which example artifacts are useful references for the FinanceTracker deliverables.
 
-## Completion criteria
+- OTel instrumentation in all workloads; the log schema documented in `platform/observability/README.md`
+- `platform/modules/observability` + Collector, Loki, Tempo, Grafana, AMP as code
+- Five dashboards and all alert rules as code; the query library (`platform/observability/queries/`)
+- One runbook per alert in `docs/runbooks/` (linked from `runbook_url`)
+- ADR-012
+- Incident records for S16 and S17
+- A sanitized example trace from the FinanceTracker edge through FastAPI to PostgreSQL
+
+## Runway completion criteria
+
+- [ ] **Optional section review.** Compare the example criteria with the verification evidence required for the FinanceTracker tasks.
 
 - Given a latency regression injected blind, you locate the responsible hop **in under 10 minutes** using traces first, then confirm with metrics and detail with logs.
 - `make down && make up` loses **no** metric history, traces or logs within retention (AMP/S3), and dashboards come back identical from Git.
@@ -108,12 +134,16 @@ It sits after EKS because there is now a real, multi-hop system: browser → Clo
 
 ## Mentor checkpoints
 
+- [ ] **Optional section review.** Review the prompts and capture any questions relevant to the current work.
+
 - **Before you build:** your SLI definitions and alert list on one page. I will delete every alert that does not map to user pain or a runbook. Be ready to defend them.
 - **During:** the S16 incident record, with the timeline written *during* the drill.
 - **Questions I will ask:** Why alert on symptoms? How do you average p95 across pods correctly? What happens to observability during a region outage? What must never be in a span attribute?
 - **The failure I will inject:** something that makes the telemetry *lie* rather than go silent. Think about clocks, sampling and missing labels.
 
 ## Resources
+
+- [ ] **Optional section review.** Consult a listed resource for a concept or task in this milestone.
 
 1. **OpenTelemetry docs:** *Concepts → Signals, Context propagation*; *Collector → Configuration, Deployment patterns*; *Python instrumentation*.
 2. ***Observability Engineering* (Majors, Fong-Jones, Miranda):** ch. 1–7 (structured events, tracing), ch. 12–13 (SLOs, alerting on SLOs).
@@ -122,6 +152,8 @@ It sits after EKS because there is now a real, multi-hop system: browser → Clo
 5. **Grafana Loki docs:** *Get started → Labels (best practices, cardinality)*.
 
 ## Estimate vs actual
+
+- [ ] **Optional section review.** Review the estimate and compare it with measured effort or cost when available.
 
 | | Hours | Cost |
 |---|---|---|

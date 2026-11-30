@@ -50,7 +50,7 @@ The platform's users are engineers with deadlines. DX is the sum of: how long it
 Voluntary adoption is the honest test. A platform slower than doing it by hand gets routed around; a platform mandated by decree survives until the next reorganisation. Product practices apply: a roadmap, a changelog, office hours, deprecation notices, and the courage to say no. (*Team Topologies*: the platform team reduces the cognitive load of stream-aligned teams.)
 
 ### Platform APIs
-The interfaces your users touch, in order of preference: a **declarative contract** (`workload.yaml`), **versioned modules**, **reusable workflows**, and only then **the portal** (which renders and submits the contract). The contract is the API; the portal is one client of it. Design it for intent, not implementation: *"I am an HTTP service on port 8080, I need Postgres and a queue, my owner is team-cargo, my data is `internal`, target `aws`"* — never `aws_eks_cluster`.
+The interfaces are a declarative contract (`workload.yaml`), versioned modules, reusable workflows, and a portal that submits the contract. Express intent in the contract. For example, the FinanceTracker backend serves HTTP on port 8000, needs PostgreSQL, and has an owner and environment.
 
 ### Service catalogue
 The inventory of what exists, who owns it, what it depends on, and where its docs, dashboards and runbooks are. In Runway: Backstage-format `catalog-info.yaml` per component (so migrating to Backstage later is cheap — ADR-022), rendered by the portal. A **data catalogue** alongside it (`catalog/data/*.yaml`): dataset, owner, classification, PII, retention, location, backup and RPO — the JD's "data catalogue for the technology area".
@@ -77,13 +77,13 @@ Consumer pipelines are six to fifteen lines calling your versioned workflows. Th
 Minimal required inputs; opinions in the defaults; outputs consumers genuinely need; non-negotiables (tags, network policy, limits, log format) are *not* variables; semantic versioning as a promise; a written deprecation policy. The hard part of platform work is not `v1` — it is releasing `v2` and migrating consumers you do not control (ADR-021).
 
 ### Multi-cloud golden path
-`target: aws | azure` in `workload.yaml`. The same contract produces an EKS or AKS namespace, identity (Pod Identity vs Workload Identity), secrets wiring (ESO against Secrets Manager or Key Vault), DNS, gateway route, dashboards and alerts. `hello-svc` is onboarded to **both** — the proof that the contract is the abstraction and the cloud is an implementation detail.
+The `workload.yaml` contract can target AWS or Azure to select a namespace, identity, secret delivery, ingress, and telemetry. Verify it using an existing FinanceTracker component and the approved environments.
 
 ## 5. What to measure
 
 | Metric | Why | Where it comes from |
 |---|---|---|
-| **Time to first production deploy** for an unfamiliar service | The headline number | Timed `hello-svc` onboarding, on both clouds |
+| **Time to first deployment** for an existing component | The headline number | Timed FinanceTracker onboarding in the agreed targets |
 | Humans waited on per onboarding | Self-service means zero for standard changes | Portal + PR history |
 | Manual steps remaining | Each is a defect in the path | Your honest M17 list |
 | Platform-code touches per onboarding | Should be zero; above zero is a leaky abstraction | Git history |
@@ -110,7 +110,7 @@ Minimal required inputs; opinions in the defaults; outputs consumers genuinely n
 |---|---|
 | M05 | Show a module whose README was written before its code |
 | M07 | Show two repositories consuming the same reusable workflows |
-| M17 | Onboard `hello-svc` from a separate repository through the golden path, touching no platform code, and state the elapsed time; release a breaking module version with a migration guide |
+| M17 | Onboard a FinanceTracker component across repositories and record elapsed time and any platform changes. Verify an upgrade with a migration guide. |
 | M18 | Show a sandbox account and a new service requested through the portal, each producing a reviewed PR and a change record; show the data catalogue entry for every dataset |
 | M22 | Show onboarding time trend across releases of the path and explain what moved it |
 

@@ -56,11 +56,11 @@ Each row: the concept you are learning, the AWS services that implement it, and 
 |---|---|---|---|
 | Account as security and billing boundary | AWS account, AWS Organizations, OUs | `management`, `security`, `shared-services`, `workloads-dev`, `workloads-prod`, `sandbox` (created by hand here, codified in M05) | Explain why accounts, not tags, are the blast-radius boundary |
 | Human access without long-lived keys | IAM Identity Center (built-in directory at first), permission sets | `PlatformAdmin`, `Developer`, `ReadOnly` permission sets | Root user locked with MFA and never used again |
-| Authorisation | IAM policies (identity, resource, trust), permission boundaries, SCPs | A least-privilege role for `cargo-api` derived by trial: start at zero, add what fails | Explain the policy-evaluation logic: explicit deny → SCP → resource → boundary → identity |
+| Authorisation | IAM policies, permission boundaries, SCPs | Review the FinanceTracker EC2 role against approved deployment and operational actions | Explain how policies resolve an allow or deny |
 | Private network | VPC, subnets (public / private / data across 3 AZs), IGW, NAT gateway, route tables | The VPC from ADR-004's CIDR plan (10.10.0.0/16 dev) | Draw every route table and say where a packet from a private subnet goes |
 | Stateful firewalling | Security groups; NACLs (stateless) | SG-to-SG references: ALB → app → database | Explain why a SG drop is a timeout, not a refusal (S02) |
 | Private access to AWS APIs | VPC gateway endpoints (S3), interface endpoints (ECR, STS, Secrets Manager) | S3 gateway endpoint in M04; interface endpoints in M09 | Explain the cost difference vs NAT |
-| Compute | EC2, AMIs, user data, instance profiles | `cargo-api` on EC2 as a **systemd** service — deliberately without Docker | Explain what a container will later replace |
+| Compute | EC2, AMIs, user data, instance profiles | FinanceTracker’s approved production Compose stack on EC2 | Verify Docker startup and Compose restart behavior |
 | L7 load balancing and TLS | ALB, target groups, health checks, ACM | ALB with an ACM certificate for your domain | Explain health check vs readiness |
 | DNS | Route 53 public hosted zone, alias records | `api.<your-domain>` | Explain alias vs CNAME and TTL during a change |
 | Managed relational data | RDS PostgreSQL, subnet groups, parameter groups | Single-AZ RDS reachable only from the app SG | Explain what AWS patches and what you do |
@@ -78,8 +78,8 @@ The same estate rebuilt in Terraform, then extended: an `aws-account` module tha
 |---|---|---|
 | Registry, immutability | ECR (immutable tags, scan on push, lifecycle policies), cross-account pull | ECR in `shared-services`, pulled from `workloads-*` |
 | CI without keys | IAM OIDC provider for GitHub, role trust with `sub` conditions | Per-environment deploy roles; prod role only assumable from the `main` branch + `prod` environment |
-| Serverless containers | ECS Fargate: task definitions, services, deployment circuit breaker | `cargo-api`, `carrier-sim`, `eta-worker` on Fargate — the first container runtime (ADR-007) |
-| Queues | SQS + DLQ, visibility timeout, redrive | `eta-recompute` queue consumed by `eta-worker` |
+| Serverless containers | ECS Fargate task definitions, services, deployment circuit breaker | Evaluate Fargate as a possible later FinanceTracker target if it meets a documented need |
+| Queues | SQS and DLQ, visibility timeout, redrive | Optional synthetic queue example when an asynchronous use case is in scope |
 
 ### Stage 4 — EKS ([M09](milestones/M09-eks.md))
 
@@ -95,7 +95,7 @@ This is the deepest AWS stage. The EKS-specific topics that do not exist on a ge
 | Private egress | NAT per AZ vs single NAT; interface endpoints for ECR/STS/Secrets Manager | **S15** — nodes cannot pull images |
 | Secrets | External Secrets Operator → Secrets Manager via Pod Identity (ADR-011) | Secret rotated, pods still using the old one |
 | Upgrades | Control plane → add-ons → nodes; version skew; extended support cost; deprecated APIs | **S36** — upgrade blocked by removed APIs |
-| Migration | ECS → EKS with weighted target groups / Route 53 weights, zero downtime (ADR-008) | A migration is a change: plan, rollback, PIR |
+| Migration | Approve the FinanceTracker EKS target and verify cut-over, health checks, and rollback | Record and measure the change |
 
 ### Stage 5 — Operating it ([M10](milestones/M10-observability.md)–[M12](milestones/M12-capacity-ha-dr.md))
 
@@ -124,7 +124,7 @@ This is the deepest AWS stage. The EKS-specific topics that do not exist on a ge
 | Account vending | Organizations + Terraform `aws-account` module driven by a PR from the portal | "Request a sandbox account" in `runway-portal` ([M18](milestones/M18-developer-platform.md)) |
 | Static front end at the edge | S3 + CloudFront (+ AWS WAF), cache invalidation | `runway-portal` SPA |
 | AI fallback model | Amazon Bedrock (model access, quotas, invocation logging), called from `ai-gateway` on AKS via federated identity | Fallback route in ADR-023 ([M19](milestones/M19-ai-infrastructure.md)) |
-| Async AI jobs | SQS `shipment-exceptions` → `insights-worker` | Queue-based smoothing of variable LLM latency |
+| Async AI jobs | Optional synthetic requests → SQS → `insights-worker` | Observe how a queue absorbs variable model latency |
 | Hybrid servers | Systems Manager hybrid activations, Session Manager | The "datacentre" VM as an SSM managed node ([M21](milestones/M21-hybrid-multicloud.md)) |
 | Cross-cloud network | Site-to-Site VPN, virtual private gateway / transit gateway (concept), Route 53 Resolver endpoints | Timeboxed AWS↔Azure VPN and hybrid DNS |
 
@@ -174,7 +174,7 @@ AWS Solutions Architect – Professional tests design across organisations, migr
 | Design for organisational complexity | M04, M05, M15, M17 (accounts, SCPs, vending, cross-account) | Transit Gateway at scale, Direct Connect, RAM sharing |
 | Design for new solutions | M09–M12, M19 | Services outside Runway: DynamoDB, Kinesis, Step Functions, Aurora Global |
 | Continuous improvement for existing solutions | M10–M12, M16, M22 | Well-Architected review mechanics |
-| Accelerate migration and modernisation | M09 (ECS→EKS), M21 | Migration tooling (MGN, DMS), 7 Rs vocabulary |
+| Accelerate migration and modernisation | M09 (FinanceTracker runtime migration), M21 | Migration tooling and workload placement decisions |
 
 Use the exam guide as a **gap-finder**: tick what you have built, study only the remainder.
 

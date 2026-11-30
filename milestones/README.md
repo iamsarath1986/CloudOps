@@ -1,8 +1,8 @@
 # Section 8 — Detailed Milestones
 
-**Current execution plan (2026-10-24):** work through these milestones one at a time using the existing FinanceTracker project at `/Users/sarathts/PycharmProjects/FinanceTracker`. Start M01 with an audit of M00 prerequisites. Keep the source curriculum below for reference and record adapted scope, completion evidence, and daily work in [`progress/current.md`](../progress/current.md) and the active [`progress/MNN.md`](../progress/M01.md). Standalone exercises, deliberate failure drills, replacement-application assignments, design homework, and mentor-question gates are superseded by the [current execution plan](../README.md#current-execution-plan--financetracker-deployment).
+**Current execution plan (2026-11-30).** Audit the existing FinanceTracker project in M00, then work through the implementation milestones in dependency order. Use the `FinanceTracker tasks` checklist near the top of each milestone. Check a task only after it passes verification, then update [STATUS.md](../STATUS.md). The examples use the [FinanceTracker execution plan](../README.md#current-execution-plan--financetracker-deployment).
 
-There are twenty-three milestones, one per phase, and each one must leave something working in the Runway repository. **Phases are the syllabus and milestones are the unit of delivery.** [Section 7](../07-phase-roadmap.md) explains why each phase sits where it does. The files below say what you learn, what you build, what you break, what you hand in and how you prove you are finished.
+The 23 milestones cover application and platform work. FinanceTracker owns the application and its CI, and CloudOps owns infrastructure, runbooks, and progress. [Phase roadmap](../07-phase-roadmap.md)
 
 The **track documents** ([§11–§20](../11-aws-learning-path.md)) follow one discipline, such as Terraform or observability, through every milestone that touches it. Use a milestone file to find out what to do this week. Use a track to see how one skill develops over two years.
 
@@ -12,18 +12,18 @@ The **track documents** ([§11–§20](../11-aws-learning-path.md)) follow one d
 
 | # | Milestone | Weeks | ≈ Months | You end up with |
 |:-:|---|:-:|:-:|---|
-| M00 | [Engineering foundations and the boring workload](M00-foundations.md) | 3 | 0–1 | A protected repo, ADR-001, `cargo-api` + `carrier-sim` running locally with tests |
+| M00 | [Engineering foundations and the FinanceTracker audit](M00-foundations.md) | 3 | 0–1 | Evidence for FinanceTracker’s existing local Compose setup, isolated tests, migrations, and repository checks |
 | M01 | [Linux and networking](M01-linux-networking.md) | 5 | 1–2 | `net-triage.sh`, a CIDR plan, and the four TCP failure modes recognisable on sight |
 | M02 | [Python, Bash and PowerShell automation](M02-automation.md) | 2 | 2–2.6 | Tested, packaged ops tooling others could use at 3 a.m. |
 | M03 | [Cloud architecture fundamentals](M03-cloud-architecture.md) | 2 | 2.6–3.1 | ADR-002 (AWS first), the first SDD, availability and RTO/RPO maths you can do on a whiteboard |
 | *R1* | *Revision* | 1 | 3.4 | |
-| M04 | [AWS core infrastructure, identity-first, by hand](M04-aws-core.md) | 5 | 3.4–4.7 | An AWS Organization, a hand-built VPC/EC2/ALB/RDS stack, budgets, zero long-lived keys |
-| M05 | [Terraform: from first apply to team practice](M05-terraform.md) | 5 | 4.7–6 | Everything in code, remote state with native locking, `make up`/`make down`, drift detection |
+| M04 | [AWS core infrastructure, identity-first, by hand](M04-aws-core.md) | 5 | 3.4–4.7 | FinanceTracker Compose on one EC2 instance with DNS, HTTPS, access controls, and a verified backup path |
+| M05 | [Terraform: from first apply to team practice](M05-terraform.md) | 5 | 4.7–6 | FinanceTracker infrastructure in code, with verified imports, remote state, and drift checks |
 | M06 | [Docker, images and the supply chain](M06-containers.md) | 3 | 6–6.8 | Hardened, scanned, signed images in ECR, referenced by digest |
-| M07 | [CI/CD and release engineering](M07-cicd.md) | 4 | 6.8–7.8 | Reusable workflows, OIDC to AWS, build-once-promote to ECS Fargate, measured rollback |
+| M07 | [CI/CD and release engineering](M07-cicd.md) | 4 | 6.8–7.8 | Reusable workflows, OIDC to AWS, image promotion to the chosen FinanceTracker runtime, and measured rollback |
 | *R2* | *Revision · Terraform Associate* | 1 | 8.1 | |
 | M08 | [Kubernetes fundamentals](M08-kubernetes-fundamentals.md) | 3 | 8.1–8.9 | Every pod failure state diagnosed on kind; the ingress-nginx EOL replacement |
-| M09 | [Production Kubernetes on EKS](M09-eks.md) | 5 | 8.9–10.2 | EKS with Karpenter, Pod Identity, ESO and the LB Controller; ECS→EKS migration with zero downtime |
+| M09 | [Production Kubernetes on EKS](M09-eks.md) | 5 | 8.9–10.2 | An EKS deployment of FinanceTracker with verified identity, ingress, data access, migration, and rollback |
 | *R3* | *Revision · AWS SA Associate* | 1 | 10.4 | |
 | M10 | [Observability](M10-observability.md) | 4 | 10.4–11.5 | OTel → AMP/Loki/Tempo → Grafana, dashboards and alerts as code |
 | M11 | [SRE and production operations](M11-sre-operations.md) | 4 | 11.5–12.5 | SLOs, L1/L2 event management, incident/problem/change records from real drills |
@@ -69,10 +69,11 @@ Every revision week follows the same pattern, and you build nothing new in it:
 
 ## How every milestone file is structured
 
-Each file uses the same sections in the same order, so you always know where to look:
+Each file starts with its required FinanceTracker tasks. Each following section has an optional review checkbox for the supporting material. Check it when you complete the review described beside it. Milestone completion is based on verified FinanceTracker tasks and their acceptance criteria.
 
 | Section | What it holds |
 |---|---|
+| FinanceTracker tasks | The active checklist, with requirements to verify before checking each task |
 | Why this phase exists | The JD lines it serves, quoted, and its place in the dependency chain |
 | Concepts to learn | The theory, including how things work internally |
 | Architecture decisions | **Problem → Options → Decision → Trade-offs** for the ADRs in this phase (global numbering 001–027) |
@@ -80,13 +81,13 @@ Each file uses the same sections in the same order, so you always know where to 
 | Project implementation | What is added to Runway, with paths |
 | Engineering problems to hit deliberately | Problems you cause on purpose, how to cause them, and what they teach |
 | Troubleshooting exercises | Realistic incidents described as the symptom you would see. Scenario IDs S01–S36 are catalogued in [§10](../10-failure-and-troubleshooting.md) |
-| Deliverables | A checklist of concrete artefacts |
-| Completion criteria | Measurable tests, never "followed the tutorial" |
+| Runway deliverables | Concrete artefacts from the original curriculum |
+| Runway completion criteria | Measurable tests from the original curriculum |
 | Mentor checkpoints | What to bring for review, the questions you will be asked, and the category of failure injected after you think you are done |
 | Resources | Two to five items, with the exact sections to read |
 | Estimate vs actual | Planned against actual hours and cost, which is practice for guiding project managers on "agreed costs and timescales" |
 
-## The rules
+## Original Runway rules
 
 1. **A milestone is finished when its completion criteria are met and you can answer its mentor questions out loud without notes.** Code that runs is not enough. If you hedge, you are not finished.
 2. **Every milestone produces something in Git.** None of them is purely theory. Every concept ends up built, deployed, operated, measured, secured or troubleshot on the *same* system.

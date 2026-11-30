@@ -89,8 +89,8 @@ The key labs only, one line each. Full steps are in each milestone file.
 
 ### [M03 — Cloud architecture fundamentals](milestones/M03-cloud-architecture.md)
 - Composite availability: compute Runway's theoretical SLA from its component SLAs on paper. *Proves: availability multiplies downwards.*
-- Little's Law on paper for `cargo-api` at 50 req/s and 200 ms. *Proves: you can size concurrency before load testing.*
-- Stateless versus stateful: kill a local `cargo-api` replica holding in-memory session state and watch requests fail. *Proves: why state lives outside the process.*
+- Apply Little’s Law to an illustrative FinanceTracker dashboard request rate and latency. Compare the estimate with a later isolated load test.
+- Inspect where FinanceTracker stores application data and session state. Compare container restart behavior with the persistence of the PostgreSQL volume.
 - Write the first SDD for Runway v0 and argue for one rejected option. *Proves: you can design before you build.*
 
 ### [M04 — AWS core infrastructure](milestones/M04-aws-core.md)
@@ -137,7 +137,7 @@ The key labs only, one line each. Full steps are in each milestone file.
 - Pod Identity versus IRSA: break each and trace the credential chain. *Proves: you know where a pod's AWS identity comes from.*
 - Karpenter: an unschedulable pod triggers a new node. Then consolidation. *Proves: node autoscaling reacts to requests, not to CPU usage.*
 - Drain a node with and without a PDB. *Proves: disruption budgets matter only when you need them.*
-- A zero-downtime ECS→EKS cutover using weighted target groups. *Proves: a migration is a change with a rollback plan.*
+- Rehearse cut-over and rollback from the existing FinanceTracker runtime to the agreed EKS target in a safe environment. Record the observed results.
 - A cluster version upgrade with traffic flowing, and a deprecated API caught before it's removed. *Proves: EOL is managed.*
 
 ### [M10 — Observability](milestones/M10-observability.md)
@@ -196,7 +196,7 @@ The key labs only, one line each. Full steps are in each milestone file.
 ### [M18 — Internal developer platform](milestones/M18-developer-platform.md)
 - A portal form that generates a PR, compared with a button that calls the cloud API. *Proves: why review, audit and rollback stay in the loop.*
 - Account vending: request a sandbox account through the portal. *Proves: self-service with guardrails.*
-- Time `hello-svc` onboarding to both clouds. *Proves: the golden path is cloud-agnostic.*
+- Time onboarding of an existing FinanceTracker component to the agreed platform target using disposable data.
 
 ### [M19 — AI infrastructure and AI workloads](milestones/M19-ai-infrastructure.md)
 - Call Azure OpenAI with managed identity and no key, through a private endpoint. *Proves: AI access is an identity and network problem first.*

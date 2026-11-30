@@ -13,7 +13,7 @@ Azure is your **second** cloud, introduced at [M13](milestones/M13-azure-core.md
 - **Azure OpenAI** behind a private endpoint with managed identity is the enterprise AI pattern; it arrives at [M19](milestones/M19-ai-infrastructure.md) with an Azure foundation already in place.
 - **Azure Arc** is the most developed hybrid control story and is the direct answer to *"unify control across datacentres … public and private cloud"* ([M21](milestones/M21-hybrid-multicloud.md)).
 
-The rule from ADR-002: **never duplicate an AWS exercise on Azure.** Every Azure lab either teaches a *difference* or builds something that belongs on Azure per ADR-015 (workload placement): `runway-portal` BFF, `ai-gateway`, `flightdeck`, and the Azure half of `hello-svc`.
+Use Azure work to learn differences from AWS. For FinanceTracker, confirm what the scoped Azure environment should teach before deploying the application or adding related platform components.
 
 ---
 

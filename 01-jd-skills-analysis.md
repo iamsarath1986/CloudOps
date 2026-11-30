@@ -38,7 +38,7 @@ The earlier roadmap targeted *Technical Engineer – Public Cloud* in the same t
 | Testing | Implied | **"Automated testing, Automated deployment"** | A test pyramid across application *and* infrastructure code |
 | ITIL processes | Incident, problem, service level, capacity, availability, continuity | Adds **"Own and manage changes"** and **EMS L1/L2 configuration** | Change management and event management become explicit milestones |
 | Documentation | Docs and procedures | Adds **"data catalogue"**, "detailed designs, configuration details … operations manuals, and deployment architecture" | A data catalogue and enterprise-grade document templates |
-| Lifecycle | Maintenance | **"Manage end-of-life replacement of equipment and/or software"** | An EOL register and at least one real replacement (e.g. retired ingress-nginx, Kubernetes upgrades, an ECS→EKS migration) |
+| Lifecycle | Maintenance | **"Manage end-of-life replacement of equipment and/or software"** | An EOL register and evidence of an approved runtime, image, or add-on replacement |
 | Certifications | Associate-level, desirable | **Professional/Expert**: AWS SA Pro, AWS DevOps Pro, Azure Solutions Architect Expert | Associate exams become stepping stones. The target is Professional level |
 | AI | Exposure advantageous | AI/GenAI, agents, MCP advantageous | Unchanged: still a differentiator, still not the core |
 

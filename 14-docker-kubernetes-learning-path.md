@@ -106,7 +106,7 @@ Built in [M09](milestones/M09-eks.md). The topics a local cluster cannot teach:
 | **PDBs** | Voluntary disruptions (drains, consolidation, upgrades) vs involuntary (node loss) | S21 |
 | **Rolling deployments and rollback** | `maxUnavailable: 0`, rollout status as a pipeline gate, timed `rollout undo` | S10 |
 | **Upgrades** | Control plane → add-ons → nodes; version skew policy; deprecated API detection before upgrading (e.g. `kubent`/pluto); extended support cost as an EOL driver | S36 |
-| Migration | ECS → EKS with zero downtime via weighted target groups (a real change, with a PIR) | ADR-008 |
+| Migration | Verified cut-over from the current FinanceTracker runtime to EKS, with measured results and a rollback procedure | ADR-008 |
 
 ## 6. Stage 5 — Operating under load and failure
 

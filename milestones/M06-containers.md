@@ -2,13 +2,25 @@
 
 *Phase 06 · ~3 weeks · Months ~6–6.8 · Prerequisites: M00 (can be pulled forward from here if cloud spend must pause), M05 for the ECR part · Unlocks: M07 (CI/CD), M08 (Kubernetes)*
 
+## FinanceTracker tasks
+
+- [ ] Build production backend and frontend images. Verify that the frontend serves built assets and uses the configured API endpoint.
+- [ ] Verify non-root execution, dependency pinning, signal handling, and health checks in a representative Compose deployment.
+- [ ] Generate an SBOM and vulnerability scan for each image. Record the findings, fixes, and any accepted residual risks.
+- [ ] Publish and sign the approved images in the configured registry. Verify digest-based pulls, signatures, and registry access controls.
+- [ ] Document the image build and promotion standard and record the lifecycle and upgrade ownership for the base images.
+
 ## Why this phase exists
+
+- [ ] **Optional section review.** Identify the FinanceTracker goal this phase supports.
 
 The JD names *"containerisation and orchestration technologies such as Docker, Kubernetes, Amazon EKS, Azure AKS"*. Every runtime from M07 onwards — ECS Fargate, EKS, AKS — runs an image you build here. The image is also where the **supply chain** begins: what you ship, what vulnerabilities it carries, and whether production can prove it is running what CI tested.
 
 You already use Docker. The goal is to go from "it builds" to **production-grade images**: minimal, non-root, correct signal handling, reproducible, scanned, with an SBOM, referenced by digest — the difference between a developer's Dockerfile and a platform team's standard. It sits after M05 because the registry and its access are Terraform-managed, and after M01 because a container is Linux namespaces and cgroups, which you have already seen by hand.
 
 ## Concepts to learn
+
+- [ ] **Optional section review.** Connect the concepts needed for this phase to a FinanceTracker task.
 
 - **What a container is:** namespaces (pid, net, mnt, uts, ipc, user), cgroups (CPU, memory, pids), a union/overlay filesystem, and a process — not a VM. The runtime stack: Docker/BuildKit → containerd → runc; OCI image and runtime specs.
 - **Images:** layers, content-addressable digests, manifests and multi-arch manifest lists (arm64 vs amd64 — relevant for Graviton and Apple Silicon), tags as mutable pointers vs digests as immutable identities.
@@ -24,6 +36,8 @@ You already use Docker. The goal is to go from "it builds" to **production-grade
 
 ## Architecture decisions in this phase
 
+- [ ] **Optional section review.** Review the options and trade-offs that apply to FinanceTracker’s architecture.
+
 ### ADR-006 — Base images and supply-chain strategy
 - **Problem:** Images must be small, patchable, auditable and trustworthy, and the approach must become a platform standard every onboarded workload inherits (M17).
 - **Options:** (a) `python:3.x` full images; (b) slim Debian-based images; (c) distroless; (d) Alpine.
@@ -32,7 +46,9 @@ You already use Docker. The goal is to go from "it builds" to **production-grade
 
 ## Hands-on labs
 
-1. **Naive vs production.** Build `cargo-api` naively, then multi-stage on slim, then distroless. Record image size, build time, CVE count and cold pull time for each.
+- [ ] **Optional section review.** Review the lab outcomes and identify any checks that could support the FinanceTracker work.
+
+1. **Compare builds.** Compare FinanceTracker’s current backend and production frontend image sizes, build times, and scan results with a supported hardened candidate.
 2. **Cache order.** Reorder the Dockerfile so dependency installation is cached; measure rebuild time after a one-line code change before and after.
 3. **PID 1.** Run the app as a child of `sh -c`; `docker stop` it and watch it get `SIGKILL`ed after the grace period. Fix with exec form; confirm graceful shutdown completes an in-flight request.
 4. **OOM.** Run with `--memory` below the working set. Read exit code 137 and the kernel message. You will recognise it instantly in M08 (S09).
@@ -40,12 +56,14 @@ You already use Docker. The goal is to go from "it builds" to **production-grade
 6. **Namespaces by hand.** `docker inspect` a container's PID, then `nsenter` into its network namespace from the host and run `ss`. Read its cgroup memory limit from `/sys/fs/cgroup`.
 7. **SBOM surprise.** Generate an SBOM with Syft; find one transitive dependency you did not know you shipped.
 8. **Triage.** Scan with Trivy; triage the top five findings: fixed version available? reachable? base vs application layer? Write the triage notes.
-9. **Mutable tags.** Push `cargo-api:dev`, overwrite the tag with a different build, and pull on another machine. Then enable tag immutability and try again.
+9. **Tags versus digests.** From an isolated registry or image fixture, compare two builds with the same tag and verify how a pinned digest identifies one of them.
 10. **Multi-arch.** Build for `linux/amd64` and `linux/arm64` with buildx; inspect the manifest list. Note the cost argument for Graviton later.
 
 ## Project implementation
 
-- Hardened multi-stage Dockerfiles for `cargo-api`, `eta-worker` and `carrier-sim`: non-root, distroless runtime, no build tools in the final stage, exec-form entrypoint, pinned base digest, `.dockerignore` excluding `.env`, `.git`, tests and caches, OCI labels (`org.opencontainers.image.source`, `revision`).
+- [ ] **Optional section review.** Compare the proposed implementation with the FinanceTracker components in scope.
+
+- Harden the existing FinanceTracker backend and production frontend Dockerfiles as needed. Verify effective users, final image contents, signal handling, base-image pinning, and build-context exclusions.
 - `docker-compose.yaml` updated to run everything with `read_only: true`, dropped capabilities, and memory limits — so local dev matches production constraints.
 - `platform/modules/aws-ecr` — repositories in `shared-services` with tag immutability, scan-on-push, lifecycle policy (keep last N untagged, expire old dev tags), repository policy allowing pull from `workloads-*` accounts only.
 - `Makefile`: `make image`, `make scan` (Trivy, fails on HIGH/CRITICAL with a fix available), `make sbom`.
@@ -55,6 +73,8 @@ You already use Docker. The goal is to go from "it builds" to **production-grade
 - `docs/adr/ADR-006-base-images-and-supply-chain.md`.
 
 ## Engineering problems to hit deliberately
+
+- [ ] **Optional section review.** Review the listed failure symptoms and the signals that could distinguish their causes.
 
 | Problem | How to cause it | What you should learn |
 |---|---|---|
@@ -68,25 +88,31 @@ You already use Docker. The goal is to go from "it builds" to **production-grade
 
 ## Troubleshooting exercises
 
+- [ ] **Optional section review.** Walk through the diagnostic steps for a relevant example using the evidence described.
+
 - **S08 — "The new image starts fine locally but crashes immediately in the environment."** The runtime enforces a read-only root filesystem and non-root user; local runs did not. Diagnose from the container's last log lines and exit code.
 - **S09 — "Worker containers restart every few minutes, exit code 137."** Find the memory growth pattern, decide between a leak and an undersized limit, and fix the right one.
 - **"The image is 1.2 GB and deploys take four minutes."** Find the layer responsible with `docker history` / `dive` and fix it.
 - **"Security flagged a critical CVE in production images."** Determine which images, which layer, whether a fixed base exists, rebuild, and prove production now runs the new digest. Write it up as `docs/incidents/INC-004-base-image-cve.md`.
 
-## Deliverables
+## Runway deliverables
 
-- [ ] Hardened Dockerfiles for `cargo-api`, `eta-worker`, `carrier-sim`
-- [ ] Images in ECR (`shared-services`) by digest, tag-immutable, scan-on-push, lifecycle policies — all via Terraform
-- [ ] `make image`, `make scan`, `make sbom`
-- [ ] Scan report + triage notes committed
-- [ ] `docs/security/image-standard.md`, `docs/security/vuln-triage-policy.md`
-- [ ] `docs/lifecycle/eol-register.md` (first entries)
-- [ ] ADR-006
-- [ ] `docs/incidents/INC-004-base-image-cve.md`
+- [ ] **Optional section review.** Identify which example artifacts are useful references for the FinanceTracker deliverables.
 
-## Completion criteria
+- Verified FinanceTracker backend and production frontend Dockerfiles
+- Images in ECR (`shared-services`) by digest, tag-immutable, scan-on-push, lifecycle policies — all via Terraform
+- `make image`, `make scan`, `make sbom`
+- Scan report + triage notes committed
+- `docs/security/image-standard.md`, `docs/security/vuln-triage-policy.md`
+- `docs/lifecycle/eol-register.md` (first entries)
+- ADR-006
+- `docs/incidents/INC-004-base-image-cve.md`
 
-- `cargo-api` image is non-root, distroless (or a documented exception), under 150 MB (measure yours and justify it), with zero HIGH/CRITICAL CVEs that have an available fix.
+## Runway completion criteria
+
+- [ ] **Optional section review.** Compare the example criteria with the verification evidence required for the FinanceTracker tasks.
+
+- Verify each FinanceTracker image’s effective user, size, and vulnerability scan. Record any justified deviations and remaining risks.
 - `docker stop` during an in-flight request completes the request (demonstrate before/after).
 - Explain what happens between `docker run` and your process executing, naming namespaces, cgroups, overlayfs, containerd and runc.
 - Given an exit code (0, 1, 137, 143), explain what happened.
@@ -95,11 +121,15 @@ You already use Docker. The goal is to go from "it builds" to **production-grade
 
 ## Mentor checkpoints
 
-- **Review:** bring the `cargo-api` Dockerfile and the image standard. Expect: "What runs as PID 1?", "What can an attacker do inside this container?", "How do you debug this in production without a shell?"
+- [ ] **Optional section review.** Review the prompts and capture any questions relevant to the current work.
+
+- **Review:** inspect both FinanceTracker Dockerfiles and record which process runs as PID 1, which files it can write, and how operators can diagnose it.
 - **Triage review:** bring the Trivy triage notes. The mentor will pick two findings you accepted and ask you to defend them.
 - **The failure I'll inject after you think you're done:** an image that passes every local test and fails at runtime because of an environment constraint you did not reproduce locally.
 
 ## Resources
+
+- [ ] **Optional section review.** Consult a listed resource for a concept or task in this milestone.
 
 - Nigel Poulton, *Docker Deep Dive* — chapters on images, containers, and "Containerizing an app" (multi-stage builds).
 - Docker docs — "Building best practices", "Multi-stage builds", "Build cache" (optimisation section).
@@ -108,6 +138,8 @@ You already use Docker. The goal is to go from "it builds" to **production-grade
 - Amazon ECR User Guide — "Image tag mutability", "Lifecycle policies", "Image scanning".
 
 ## Estimate vs actual
+
+- [ ] **Optional section review.** Review the estimate and compare it with measured effort or cost when available.
 
 | | Hours | Cost |
 |---|---|---|

@@ -1,14 +1,26 @@
-# Milestone M07 — CI/CD and Release Engineering (ECS Fargate Target)
+# Milestone M07 — CI/CD and Release Engineering
 
 *Phase 07 · ~4 weeks · Months ~6.8–7.8 · Prerequisites: M05, M06 · Unlocks: M09 (EKS), M11 (change management), M17 (reusable workflows become the golden path) · Track: [Section 15](../15-cicd-learning-path.md)*
 
+## FinanceTracker tasks
+
+- [ ] Run application linting, type checks, focused tests, and infrastructure validation in CI. Verify required checks on a representative pull request.
+- [ ] Configure federated, short-lived deployment identity and verify permissions through pipeline runs in each target environment.
+- [ ] Build, scan, and sign a release once. Verify the same image digest is promoted to each approved deployment environment.
+- [ ] Deploy to FinanceTracker’s selected runtime with health checks, approval controls, and a traceable change record.
+- [ ] Roll back to a known release in a safe environment. Verify the smoke checks and record rollback time and any database compatibility constraints.
+
 ## Why this phase exists
+
+- [ ] **Optional section review.** Identify the FinanceTracker goal this phase supports.
 
 The JD asks for *"strong experience with DevOps practices, including Git, CI/CD pipelines, automated testing, automated deployment"* and asks you to *"own and manage changes within the technology area"*. This phase turns Runway from "infrastructure I apply" into **a system that changes safely through a pipeline** — tested, scanned, signed, promoted by digest, rolled back in measured seconds, and leaving an auditable change record behind.
 
-It comes after Terraform and containers because a pipeline needs both an artefact to build and infrastructure to deploy onto. The first container runtime is **ECS Fargate** — a deliberately simpler target than Kubernetes, so you learn release engineering without also learning an orchestrator. In M09 you migrate from ECS to EKS, which is itself a change you will manage.
+It comes after Terraform and containers because the pipeline needs both an artifact and a deployment target. Use the verified FinanceTracker runtime from M04–M06 to learn releases and rollback. M09 revisits the target when an EKS migration has a concrete purpose.
 
 ## Concepts to learn
+
+- [ ] **Optional section review.** Connect the concepts needed for this phase to a FinanceTracker task.
 
 - **The pipeline as a product** with users (developers) and an SLA (time to feedback). A slow pipeline gets routed around.
 - **Build once, promote by digest** — the single most important idea here: the artefact tested in dev is bit-identical to the one in prod. Never rebuild per environment.
@@ -16,7 +28,7 @@ It comes after Terraform and containers because a pipeline needs both an artefac
 - **The automated testing pyramid for Runway:**
   - *Unit* — pure logic, milliseconds.
   - *Contract* — the OpenAPI document is the contract; generated schema must match committed `openapi.yaml`; consumer expectations tested (Schemathesis or similar property-based API testing).
-  - *Integration* — testcontainers PostgreSQL and a local SQS emulator (or LocalStack) in CI.
+  - *Integration* — isolated PostgreSQL and the existing FinanceTracker tests in CI.
   - *Infrastructure* — `terraform test`, tflint, trivy config, conftest (from M05).
   - *Smoke* — post-deploy, against the real environment (`runway-tools smoke`).
   - *Performance gate* — a short k6 run with a p95 threshold (full capacity work in M12).
@@ -34,14 +46,18 @@ It comes after Terraform and containers because a pipeline needs both an artefac
 
 ## Architecture decisions in this phase
 
-### ADR-007 — Release model: build once/promote by digest; ECS Fargate as first runtime; rolling vs blue/green
+- [ ] **Optional section review.** Review the options and trade-offs that apply to FinanceTracker’s architecture.
+
+### ADR-007 — Release model: build once and promote by digest
 - **Problem:** Runway needs a safe, repeatable path from merged commit to production, with a runtime simple enough to learn release engineering on.
 - **Options (runtime):** EC2/ASG (from M05) with in-place deploys; ECS on EC2; **ECS Fargate**; EKS now.
 - **Options (strategy):** rolling with deployment circuit breaker; blue/green with traffic shift; canary.
-- **Decision:** ECS Fargate for `cargo-api`, `eta-worker` and `carrier-sim`; rolling deploys with the ECS deployment circuit breaker and automatic rollback in dev; **blue/green** for `cargo-api` in prod (fast rollback by switching target groups). Images promoted by digest from dev to prod. Migrations run as a one-off ECS task before the service update, with expand–contract enforced by review.
+- **Decision:** Build the FinanceTracker frontend and backend images once and promote by digest to the approved runtime. Use the existing EC2 Compose deployment as the release baseline. Compare Fargate or blue/green deployment if a documented requirement calls for them. Verify migration sequencing and rollback compatibility.
 - **Trade-offs:** Fargate costs more per vCPU than EC2 and gives less control, but removes node management while you learn releases; EKS deferred to M09 so orchestration and release engineering are not learned at once (you will write ADR-008 on why you moved). Blue/green doubles capacity briefly (cost) in exchange for near-instant rollback.
 
 ## Hands-on labs
+
+- [ ] **Optional section review.** Review the lab outcomes and identify any checks that could support the FinanceTracker work.
 
 1. **Fail at every stage.** Make the pipeline fail by lint, type, unit, contract, integration, scan, smoke and perf threshold — one at a time. Each failure must stop the pipeline at the right stage with an actionable message.
 2. **The rebuild trap.** Rebuild the image in the prod job with a floating dependency and watch dev and prod diverge. Fix by promoting the digest.
@@ -55,16 +71,18 @@ It comes after Terraform and containers because a pipeline needs both an artefac
 
 ## Project implementation
 
-- `platform/modules/aws-ecs-service` — Fargate service, task definition, task/execution roles, ALB target groups (two for blue/green), autoscaling, log group, deployment circuit breaker. Replaces `aws-ec2-service` for workloads.
-- ECS cluster per environment in `workloads-dev` and `workloads-prod`; EC2/ASG deployment retired (record it in the EOL register as the first retirement).
+- [ ] **Optional section review.** Compare the proposed implementation with the FinanceTracker components in scope.
+
+- Document the release target and the update, health check, and rollback commands used by its workflow. Keep the baseline Compose deployment unless a verified requirement justifies a migration.
+- If Fargate is selected later, model its task roles, networking, logging, deployment settings, and rollback in Terraform.
 - GitHub OIDC provider and roles per repo/environment via Terraform (`platform/live/aws/<account>/global/ci-oidc`).
 - Reusable workflows in `.github/workflows/`:
   - `build-sign-push.yml` — test pyramid stages, build, Trivy scan, Syft SBOM, cosign sign + attest, push to ECR by digest, output the digest.
-  - `deploy.yml` — inputs: service, environment, digest; runs migrations task, updates the ECS service, waits for stability, runs smoke test, rolls back on failure; emits deployment events.
+  - `deploy.yml` — inputs include the environment and image digests. Apply approved migrations, update the selected runtime, wait for stability, run smoke tests, and record any rollback.
   - `tf-plan-apply.yml` — fmt/validate/tflint/trivy/`terraform test`/conftest/Infracost on PR; apply on merge; prod behind environment approval.
   - `drift-detect.yml` — nightly `plan -detailed-exitcode` on all roots; opens or updates an issue labelled `drift` (S06 automated).
   - `change-record.yml` — creates `docs/changes/CHG-NNNN.md` (or an issue labelled `change`) for every prod deploy and apply: change type, risk, approver, digest/plan, test evidence links, rollback plan, outcome.
-- Thin caller workflows for `cargo-api`, `eta-worker`, `carrier-sim` — each a few lines calling the reusable ones.
+- Keep FinanceTracker’s application release callers in its repository and CloudOps infrastructure workflows in CloudOps.
 - Environments `dev` (auto-deploy on merge) and `prod` (required reviewer, deploy window noted).
 - Renovate (or Dependabot) for base image digests, Python dependencies, GitHub Actions and Terraform providers.
 - `docs/runbooks/failed-deployment.md`, `docs/runbooks/rollback.md`, `docs/runbooks/ci-break-glass.md`.
@@ -73,6 +91,8 @@ It comes after Terraform and containers because a pipeline needs both an artefac
 - README gains the first numbers: **rollback time**, **lead time for change**, **pipeline duration to prod**.
 
 ## Engineering problems to hit deliberately
+
+- [ ] **Optional section review.** Review the listed failure symptoms and the signals that could distinguish their causes.
 
 | Problem | How to cause it | What you should learn |
 |---|---|---|
@@ -86,25 +106,31 @@ It comes after Terraform and containers because a pipeline needs both an artefac
 
 ## Troubleshooting exercises
 
-- **S10 — "The pipeline says the release succeeded; users are getting 503s."** Diagnose with ALB target health, ECS events and the deploy logs; roll back; then change the pipeline so it cannot lie again. Full write-up: `docs/incidents/INC-005-green-pipeline-outage.md`.
+- [ ] **Optional section review.** Walk through the diagnostic steps for a relevant example using the evidence described.
+
+- **S10 — "The pipeline reports success while users receive 503s."** Compare the Caddy, FastAPI, Compose, and deploy logs. Verify the recovery and add an end-to-end smoke check to the release workflow.
 - **S11 — "Errors spiked immediately after the release, then partially recovered."** A backward-incompatible migration ran while old tasks were still draining. Identify from timing that it was the migration, not the code.
 - **S04 (pipeline edition) — "Deploys fail with AccessDenied since this morning."** The OIDC trust policy was tightened in a Terraform PR. Find the change record that caused it.
 - **"Prod is running something nobody can identify."** A task definition references a tag, not a digest. Prove what is running and trace it back to a commit.
 
-## Deliverables
+## Runway deliverables
 
-- [ ] ECS Fargate services for all workloads in dev and prod, via Terraform
-- [ ] Reusable workflows: `build-sign-push`, `deploy`, `tf-plan-apply`, `drift-detect`, `change-record`, consumed by three thin callers
-- [ ] Test pyramid running in CI with the stage timings recorded
-- [ ] Zero long-lived cloud credentials in GitHub (show the secrets list)
-- [ ] Signed images with SBOM attestations, verifiable from outside CI
-- [ ] Automatic change records for every prod change
-- [ ] `docs/runbooks/failed-deployment.md`, `rollback.md`, `ci-break-glass.md`; `docs/operations/change-types.md`
-- [ ] ADR-007
-- [ ] `docs/incidents/INC-005-green-pipeline-outage.md`
-- [ ] README numbers: rollback time, lead time, pipeline duration
+- [ ] **Optional section review.** Identify which example artifacts are useful references for the FinanceTracker deliverables.
 
-## Completion criteria
+- Verified FinanceTracker release target and migration, smoke-check, and rollback procedures
+- Reusable workflows: `build-sign-push`, `deploy`, `tf-plan-apply`, `drift-detect`, `change-record`, consumed by three thin callers
+- Test pyramid running in CI with the stage timings recorded
+- Zero long-lived cloud credentials in GitHub (show the secrets list)
+- Signed images with SBOM attestations, verifiable from outside CI
+- Automatic change records for every prod change
+- `docs/runbooks/failed-deployment.md`, `rollback.md`, `ci-break-glass.md`; `docs/operations/change-types.md`
+- ADR-007
+- `docs/incidents/INC-005-green-pipeline-outage.md`
+- README numbers: rollback time, lead time, pipeline duration
+
+## Runway completion criteria
+
+- [ ] **Optional section review.** Compare the example criteria with the verification evidence required for the FinanceTracker tasks.
 
 - Merge to `main` reaches dev automatically and prod after approval, with the **same digest** in both (prove it).
 - Measured rollback time in prod under 2 minutes from decision (measure yours; record it honestly).
@@ -115,11 +141,15 @@ It comes after Terraform and containers because a pipeline needs both an artefac
 
 ## Mentor checkpoints
 
+- [ ] **Optional section review.** Review the prompts and capture any questions relevant to the current work.
+
 - **Design review:** bring the pipeline stage diagram and ADR-007 before writing YAML. Expect: "What does each gate prevent?", "What is the worst thing a malicious PR from a fork could do?"
 - **Code review:** the `deploy.yml` reusable workflow. The mentor checks inputs vs hard-coding, failure handling, rollback path, and whether it verifies outcomes.
 - **The failure I'll inject after you think you're done:** a release that passes every gate and still hurts users. You will decide between rollback and roll forward and write the change's post-implementation review.
 
 ## Resources
+
+- [ ] **Optional section review.** Consult a listed resource for a concept or task in this milestone.
 
 - Jez Humble & David Farley, *Continuous Delivery* — ch. 5 (the deployment pipeline), ch. 10 (deploying and releasing applications), ch. 12 (managing data — migrations).
 - Nicole Forsgren et al., *Accelerate* — ch. 2 (measuring performance: the four key metrics) and ch. 4 (technical practices).
@@ -128,6 +158,8 @@ It comes after Terraform and containers because a pipeline needs both an artefac
 - Sigstore docs — "Keyless signing with GitHub Actions".
 
 ## Estimate vs actual
+
+- [ ] **Optional section review.** Review the estimate and compare it with measured effort or cost when available.
 
 | | Hours | Cost |
 |---|---|---|

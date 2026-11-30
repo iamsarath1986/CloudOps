@@ -2,7 +2,17 @@
 
 *Phase 17 · ~4 weeks · Months ~18–19 · Prerequisites: [M14](M14-aks-multicluster.md) (two clusters with GitOps), [M15](M15-security-governance.md) (policy), [M16](M16-finops.md) (cost allocation), [M11](M11-sre-operations.md) (operational standards) · Unlocks: [M18](M18-developer-platform.md), [M19](M19-ai-infrastructure.md) · **Never cut this milestone.***
 
+## FinanceTracker tasks
+
+- [ ] Define and validate a versioned workload configuration for FinanceTracker deployment and operations.
+- [ ] Package reusable infrastructure and delivery defaults for identity, policy, telemetry, ownership, and cost tags. Verify they are applied by the path.
+- [ ] Onboard an agreed existing service through the path and verify it deploys without per-service changes to the platform. Measure onboarding time and manual steps.
+- [ ] Verify a version upgrade and rollback for a consumer. Document compatibility, migration, and support ownership.
+- [ ] Publish and verify the onboarding guide by following it from a clean environment.
+
 ## Why this phase exists
+
+- [ ] **Optional section review.** Identify the FinanceTracker goal this phase supports.
 
 This is the milestone the JD is built around. The team is *"our Platform Engineering team"*. The role is to support *"cloud automation, workload onboarding, platform engineering, and the development of internal self-service capabilities"*. The requirements ask for experience *"operating large public cloud footprints and onboarding applications using governed and automated DevOps practices"* and building *"cloud-native platforms, internal developer tools, self-service portals, automation solutions"*.
 
@@ -19,11 +29,13 @@ Packaging things you cannot yet do yourself produces a template, not a platform.
 
 ## Concepts to learn
 
+- [ ] **Optional section review.** Connect the concepts needed for this phase to a FinanceTracker task.
+
 **The progression you have lived through, named.** Platform engineering is the last step of a ladder you have been climbing since M04. Write out each rung with your own Runway example:
 
 | Rung | What it is | Runway example | What it could not do |
 |---|---|---|---|
-| Manual operations | Humans click and remember | M04: `cargo-api` on EC2 by hand, `manual-build-log.md` | Repeat, audit, scale |
+| Manual operations | Humans click and remember | M04: FinanceTracker Compose on EC2, recorded in `manual-build-log.md` | Repeat, audit, scale |
 | Automation | Scripts do the steps | M02 tools, `net-triage.sh` | Hold desired state; scripts drift from reality |
 | Infrastructure as Code | Declared desired state, planned and reviewed | M05 Terraform | Get itself applied safely and consistently |
 | CI/CD | Every change flows through a pipeline | M07 reusable workflows, M14 Argo CD | Stop each team reinventing the same pipeline |
@@ -90,6 +102,8 @@ Guardrails are what let you *grant* autonomy. **Policy is not the opposite of se
 
 ## Architecture decisions in this phase
 
+- [ ] **Optional section review.** Review the options and trade-offs that apply to FinanceTracker’s architecture.
+
 **ADR-021 — Golden path contract (`workload.yaml`) and module versioning policy**
 
 | | |
@@ -101,7 +115,9 @@ Guardrails are what let you *grant* autonomy. **Policy is not the opposite of se
 
 ## Hands-on labs
 
-1. **Onboarding inventory.** Onboard `carrier-sim` from scratch using today's process, and time it. Write down every manual step, file edit, credential and concept involved. This list is your specification. *Proves: you measure before you abstract.*
+- [ ] **Optional section review.** Review the lab outcomes and identify any checks that could support the FinanceTracker work.
+
+1. **Onboarding inventory.** Measure how the existing FinanceTracker frontend or backend joins the platform. Record manual steps, file edits, and ownership checks.
 2. **Design the contract on paper first.** Write `workload.yaml`'s JSON Schema and its README before writing any code. Get it reviewed by the mentor. *Proves: interface first.*
 3. **Module interface kata.** Write two versions of the `workload` module interface: one with 25 variables and one with 8 plus defaults. Get a friend or the mentor to "use" each. *Proves: exposing implementation vs intent.*
 4. **Mandatory stage test.** Add an SBOM attestation step to the reusable `build-sign-push` workflow and roll it out to every consumer **without touching their repos**. If you cannot, fix the workflow structure. *Proves: called beats copied.*
@@ -109,6 +125,8 @@ Guardrails are what let you *grant* autonomy. **Policy is not the opposite of se
 6. **Leaky abstraction.** Try to onboard a service that needs a persistent volume, or a non-HTTP TCP port. Decide between extending the path and documenting an escape hatch, and justify the decision in writing. *Proves: senior judgement on scope.*
 
 ## Project implementation
+
+- [ ] **Optional section review.** Compare the proposed implementation with the FinanceTracker components in scope.
 
 - `templates/golden-path/`, published as its own GitHub template repo `runway-service-template`. It contains:
   - hardened Dockerfile
@@ -125,11 +143,13 @@ Guardrails are what let you *grant* autonomy. **Policy is not the opposite of se
   - **Both targets:** the Argo CD Application (app-of-apps entry), standard dashboards, SLOs (availability + p95 latency by tier), L1/L2 alert rules with runbook links, and mandatory tags.
 - `platform/scripts/runway` (Python CLI): `validate`, `render` (shows the generated HCL and manifests for debugging), `diff`, `scaffold`.
 - A reusable `onboard` workflow. It validates `workload.yaml` against the schema, renders it, opens a PR against `platform/live/` with the Infracost comment and conftest result, and runs `tf-plan-apply` on merge.
-- **`hello-svc` in its own repository**, onboarded **cross-repo** to **both** targets (`target: aws`, then `target: azure`) by changing one field. This is the proof that the path is cloud-agnostic.
+- Use an existing FinanceTracker component to verify cross-repository onboarding with the workload contract. Use isolated data if the verification includes a second cloud.
 - `docs/platform/onboarding-guide.md`, written for a stranger. `docs/platform/golden-path-design.md` states what the path supports, what it deliberately does not (stateful workloads, non-HTTP ingress, GPU) and the escape hatches.
 - Optional, if time allows: Argo Rollouts canary as an opt-in `release: canary` contract field, with analysis driven by the SLO metrics from M10.
 
 ## Engineering problems to hit deliberately
+
+- [ ] **Optional section review.** Review the listed failure symptoms and the signals that could distinguish their causes.
 
 | Problem | How to cause it | What you should learn |
 |---|---|---|
@@ -142,23 +162,29 @@ Guardrails are what let you *grant* autonomy. **Policy is not the opposite of se
 
 ## Troubleshooting exercises
 
-1. **S30 — "A new team cannot onboard through the golden path."** Hand `hello-svc` and the onboarding guide to someone else, or to yourself after two weeks away. They report "it doesn't work". Diagnose using only what the platform exposes: PR checks, `runway render`, Argo CD status, Kyverno events. Every question they had to ask you is a defect. Record the time-to-first-deploy and every defect you find. Write it up as Detection → Investigation → Mitigation → Root Cause → Permanent Fix → Prevention.
+- [ ] **Optional section review.** Walk through the diagnostic steps for a relevant example using the evidence described.
+
+1. **S30 — “An existing component cannot onboard through the golden path.”** Follow the FinanceTracker onboarding guide from a clean environment. Diagnose any issue through PR checks, rendered configuration, reconciliation status, and policy events. Record the measured onboarding time and any observed defects.
 2. **"v2 of the workload module broke team B."** A consumer upgraded and lost their DNS record because a resource address changed. Recover it (`moved` blocks, or roll back the module pin). Then work out why your module CI didn't catch it and add a plan-diff test against a fixture consumer.
 3. **"The golden path made prod slower."** After a platform release, every onboarded service's p95 rose. The cause is in the template's client wrapper defaults. This is a platform change with a blast radius equal to your whole user base. Run it as a change failure: emergency change plus PIR (S35 pattern).
 
-## Deliverables
+## Runway deliverables
 
-- [ ] `docs/adr/ADR-021-golden-path-contract.md`
-- [ ] `runway-service-template` repository; `templates/golden-path/` source
-- [ ] `platform/modules/workload` with README interface docs, JSON Schema, tagged releases `v1.0.0`, `v1.1.0`, `v2.0.0`, and `docs/platform/migrations/v1-to-v2.md`
-- [ ] `platform/scripts/runway` CLI with tests
-- [ ] Reusable `onboard` workflow; the mandatory SBOM stage rolled out with zero consumer PRs
-- [ ] `hello-svc` repo running on **both** EKS and AKS via the path
-- [ ] `docs/platform/onboarding-guide.md`, `docs/platform/golden-path-design.md`
-- [ ] `docs/platform/metrics.md` — time to first deploy (before/after), manual steps, platform-code touches, version spread
-- [ ] `docs/incidents/INC-0xx-onboarding-failure.md` (S30)
+- [ ] **Optional section review.** Identify which example artifacts are useful references for the FinanceTracker deliverables.
 
-## Completion criteria
+- `docs/adr/ADR-021-golden-path-contract.md`
+- `runway-service-template` repository; `templates/golden-path/` source
+- `platform/modules/workload` with README interface docs, JSON Schema, tagged releases `v1.0.0`, `v1.1.0`, `v2.0.0`, and `docs/platform/migrations/v1-to-v2.md`
+- `platform/scripts/runway` CLI with tests
+- Reusable `onboard` workflow; the mandatory SBOM stage rolled out with zero consumer PRs
+- An existing FinanceTracker component deployed through the golden path on the agreed target
+- `docs/platform/onboarding-guide.md`, `docs/platform/golden-path-design.md`
+- `docs/platform/metrics.md` — time to first deploy (before/after), manual steps, platform-code touches, version spread
+- `docs/incidents/INC-0xx-onboarding-failure.md` (S30)
+
+## Runway completion criteria
+
+- [ ] **Optional section review.** Compare the example criteria with the verification evidence required for the FinanceTracker tasks.
 
 - An unfamiliar workload in a separate repo reaches production **touching zero platform code**, by changing only `workload.yaml`. The time-to-first-deploy is measured and written down, and the target is **under 60 minutes** of human time, excluding pipeline wall-clock.
 - The same service moves between `target: aws` and `target: azure` with a one-field change, and both have dashboards, SLOs, L1/L2 alerts, tags and policy compliance **without anyone asking for them**.
@@ -168,12 +194,16 @@ Guardrails are what let you *grant* autonomy. **Policy is not the opposite of se
 
 ## Mentor checkpoints
 
+- [ ] **Optional section review.** Review the prompts and capture any questions relevant to the current work.
+
 - **Design review, before any code:** bring the `workload.yaml` schema, the module's README (inputs, defaults, outputs, non-negotiables) and your onboarding inventory. Expect me to delete half your fields.
 - **Mid-phase:** bring a `runway render` output and explain every generated resource. If you can't explain one, it shouldn't be generated.
 - **Review questions:** "What happens when a team needs something the path doesn't support?" "How do you know people use this?" "What's your deprecation policy, and have you followed it once?"
 - **The failure I'll inject after you think you're done:** a consumer whose needs are slightly outside your contract, arriving with a deadline. It tests your judgement on scope, not your Terraform.
 
 ## Resources
+
+- [ ] **Optional section review.** Consult a listed resource for a concept or task in this milestone.
 
 - ***Platform Engineering* (Fournier & Nowland, 2024):** chapters on platform as product, building the right abstractions, and migrations and sunsetting.
 - ***Team Topologies* (Skelton & Pais):** chapters on cognitive load, the four team types (the platform team) and interaction modes.
@@ -182,6 +212,8 @@ Guardrails are what let you *grant* autonomy. **Policy is not the opposite of se
 - **Argo CD docs:** "Cluster bootstrapping: app of apps" and "ApplicationSet" (generating Applications from the contract).
 
 ## Estimate vs actual
+
+- [ ] **Optional section review.** Review the estimate and compare it with measured effort or cost when available.
 
 | | Planned | Actual | Variance note |
 |---|---|---|---|

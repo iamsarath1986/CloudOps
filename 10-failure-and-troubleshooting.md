@@ -33,7 +33,7 @@ Write this before the first drill in [M11](milestones/M11-sre-operations.md). Yo
 
 | Sev | Definition | Examples in Runway | Respond | Mitigate within | Update cadence |
 |:--:|---|---|---|---|---|
-| **Sev1** | Critical business function unavailable, data loss or exposure, or security breach | `cargo-api` down in prod; RDS data deleted; leaked credential (S27) | Immediately | 1 h | Every 30 min |
+| **Sev1** | Critical business function unavailable, data loss or exposure, or security breach | FinanceTracker unavailable, PostgreSQL data lost, or a leaked credential (S27) | Immediately | 1 h | Every 30 min |
 | **Sev2** | Major degradation, or an SLO burning fast (fast-burn alert) | p95 six times normal (S16); AI summaries failing without fallback; one cloud's cluster unreachable | 15 min | 4 h | Hourly |
 | **Sev3** | Minor function affected, a workaround exists, or slow burn | AI running on the degraded fallback (S31 with fallback working); drift detected (S06) | Next working block | 2 working days | On resolution |
 | **Sev4** | No current user impact; a risk or hygiene issue | Certificate expiring in 21 days; cost trending over budget (S29 early) | Backlog | Next planning cycle | None |
@@ -109,11 +109,11 @@ ITIL processes: **Inc** incident · **Prb** problem · **Chg** change · **SLM**
 | S13 | Pods stuck Pending | Oversized requests; a taint without toleration; NodePool limits; a tiny subnet causing VPC CNI IP exhaustion | Pending-pods alert; Karpenter events | Adding nodes by hand. Read the scheduler's event: it says exactly why | Inc, Cap | [M09](milestones/M09-eks.md) |
 | S14 | Pod gets AccessDenied calling AWS | Delete the Pod Identity association; wrong service account name | App error logs; dependency alert | Putting access keys in a Secret "temporarily" | Inc, Sec | [M09](milestones/M09-eks.md) |
 | S15 | Private workloads can't reach the internet or AWS APIs | Remove the NAT route; delete the STS/ECR VPC endpoint | ImagePullBackOff surge; SDK timeouts | Debugging the app. Timeouts on *every* outbound call point at routing | Inc, Avl | [M09](milestones/M09-eks.md) |
-| S16 | p95 latency up 6×, errors flat | Add 400 ms to `carrier-sim` | p95 latency SLO burn-rate alert | Blaming the database because it's the usual suspect. The trace says otherwise | Inc, SLM | [M10](milestones/M10-observability.md) |
+| S16 | Tail latency rises, errors stay flat | Illustrative FinanceTracker dashboard trace with a slow query | Latency alert or dashboard regression | Distinguish query time, pool wait, proxy latency, and recent changes | Inc, SLM | [M10](milestones/M10-observability.md) |
 | S17 | Dashboards go quiet | Scale the OTel Collector to 0; exceed an ingest limit | Absence-of-data alert (which you must have built) | Reading silence as "healthy". Missing telemetry is the most dangerous signal | Inc, Prb | [M10](milestones/M10-observability.md) |
 | S18 | Intermittent 500s under load | Pool size 5, RDS `max_connections` low, HPA scales pods up | Error-rate alert under load; pool-wait metric | Scaling pods out, which multiplies connections and makes it worse | Inc, Cap, Prb | [M11](milestones/M11-sre-operations.md) |
 | S19 | Latency high, CPU looks fine | CPU limit 100m on a busy service | Latency SLO; throttling metric (if you chart it) | Averaged CPU usage looks low. Throttling is per 100 ms period | Cap, Inc | [M12](milestones/M12-capacity-ha-dr.md) |
-| S20 | Everything degrades after one dependency blips | `carrier-sim` fails for 60 s while clients retry immediately with no budget | Multiple services' SLOs burn together | Treating the victim services as causes. Look for the retry amplification | Inc, Avl, Prb | [M11](milestones/M11-sre-operations.md) |
+| S20 | Service degrades after transient failures | Review a client retry burst in recorded or synthetic request data | Error rate and request rate rise together | Distinguish retry amplification from the initial dependency failure | Inc, Avl, Prb | [M11](milestones/M11-sre-operations.md) |
 | S21 | Brief outage when a node disappears | Terminate a node; simulate a spot interruption | Availability dip; node-not-ready | Discovering there was no PDB or topology spread only when it matters | Avl | [M12](milestones/M12-capacity-ha-dr.md) |
 | S22 | Customer data missing | Delete rows / drop a table in the prod-like environment | User report or data-integrity check | Restoring the whole database over live data; not knowing the restore time until you try | Inc, Cont | [M12](milestones/M12-capacity-ha-dr.md) |
 | S23 | Environment or region unavailable | `make down` of prod-like; block the region via SCP | Synthetic checks from outside | Discovering the runbook is incomplete. That's the point: do it twice | Cont, Avl | [M12](milestones/M12-capacity-ha-dr.md) |
@@ -141,12 +141,12 @@ These show the level of reasoning expected. Timestamps are illustrative. Your ow
 
 ### Example 1 — S16: p95 latency up 6×, errors flat
 
-**Detection.** 14:02. The `cargo-api` latency SLO fast-burn alert fires (L2, Sev2), and `ems-bridge` opens INC-031. It's a symptom alert, not a CPU alert. The fault started at 13:58, so detection lag was 4 minutes.
-**Investigation.** Error rate flat, p50 flat, p95/p99 up six times. A flat p50 with a blown tail means *some* requests are affected, which points at one path or dependency rather than global resource pressure. It's scoped to `GET /shipments/{id}/eta`, prod on EKS only. Recent changes: the last deploy was 6 hours ago (Argo CD history), and there are no Terraform applies today.
-**Mitigation.** 14:11. The ETA path calls `carrier-sim` with no timeout. You set a 300 ms timeout with a cached-ETA fallback through a feature flag, a standard change pre-approved for flags. p95 recovers by 14:14. **Mitigated in 12 minutes, inside Sev2's 4-hour target.**
-**Root Cause.** The Tempo waterfall for a slow request shows 412 ms in the carrier call and 11 ms everywhere else. The trigger was the dependency slowing down. The cause is that the client had no deadline. The contributing factor is that nothing alerted on dependency latency, only on our own. Rejected hypotheses: database (pool-wait flat), throttling (zero throttled periods), a deploy (none).
-**Permanent Fix.** CHG-044: a circuit breaker and a timeout budget in the shared HTTP client.
-**Prevention.** The shared client wrapper goes into the golden-path template ([M17](milestones/M17-golden-paths.md)), so every onboarded workload gets timeouts, retries with budgets, and a breaker by default. You also add a dependency-latency alert. *Finding: we had no alert on our dependencies, only on ourselves.*
+**Detection.** In this example, a FinanceTracker latency alert fires at 14:02. Error rate is steady, while p95 and p99 rise.
+**Investigation.** Slow traces cluster on `GET /dashboard/summary`. Compare the proxy, FastAPI, SQL query, and connection-pool timings. Check the most recent release and any changes in database load.
+**Mitigation.** In the worked example, the latency shift follows an application release. The operator restores the prior compatible release and verifies the dashboard path with a synthetic account.
+**Root cause.** In the example trace, the database query accounts for most of the latency. A query plan from an isolated copy confirms that the new query scans many more rows. Connection-pool wait and proxy time stay flat.
+**Permanent fix.** Revise the query and verify the plan, result correctness, and latency with representative synthetic records.
+**Prevention.** Add a dashboard-path performance check to the release workflow and include database query time on the dependency dashboard.
 
 ### Example 2 — S25: cross-cloud call fails with 401
 
@@ -160,7 +160,7 @@ These show the level of reasoning expected. Timestamps are illustrative. Your ow
 ### Example 3 — S18: intermittent 500s under load
 
 **Detection.** The error-rate burn alert during a scheduled load window (Sev2, L2).
-**Investigation.** 500s happen only above about 120 req/s. The HPA has scaled `cargo-api` from 3 to 9 pods. Logs show `QueuePool limit … timed out`. The RDS `DatabaseConnections` metric is flat at the instance maximum.
+**Investigation.** In this example, HTTP 500 responses appear under load after the FinanceTracker backend scales out. Logs show a SQLAlchemy pool timeout. PostgreSQL connections are at the configured ceiling.
 **Mitigation.** Cap the HPA at 5 replicas (more pods mean more connections), and shed load on the non-critical listing endpoint with 503s and `Retry-After`. Errors stop, and p95 is degraded but inside the SLO.
 **Root Cause.** Pods × pool size × workers exceeded `max_connections`. The autoscaler turned a load increase into connection exhaustion. Scaling out was the wrong direction for the saturated resource.
 **Permanent Fix.** A connection budget calculation in the capacity plan; RDS Proxy (or PgBouncer) evaluated with numbers; pool sizing derived from the budget; the HPA max derived from it too.
@@ -169,8 +169,8 @@ These show the level of reasoning expected. Timestamps are illustrative. Your ow
 ### Example 4 — S31: AI feature slow and erroring (429s)
 
 **Detection.** The ai-gateway 429-rate panel crosses its threshold, and the `insights-worker` SQS queue age alert fires (Sev3, because the non-AI fallback keeps the feature partly working). The fallback-rate panel shows 38% of requests being served degraded.
-**Investigation.** A batch backfill enqueued 4,000 exception jobs at 10:05. Azure OpenAI returns 429 with `retry-after`. The Bedrock fallback is also throttling because its on-demand quota is low. Token metering shows one team, `cargo`, using 94% of throughput.
-**Mitigation.** Pause the backfill's producer. Lower `insights-worker` concurrency from 20 to 4. The gateway's per-team rate limit for `cargo` batch traffic goes down to 30% of the deployment's TPM. Interactive calls recover.
+**Investigation.** A synthetic insight backfill exhausts the approved test quota. Both model providers throttle requests. The gateway’s metrics identify the batch producer’s share of token usage.
+**Mitigation.** Pause the synthetic backfill and reduce its approved concurrency. Confirm that interactive calls recover and queued jobs remain visible.
 **Root Cause.** The worker retried 429s immediately (a hard-coded 3 retries, no jitter, ignoring `retry-after`), so every throttled call became four calls. Tokens-per-minute is a shared capacity pool with no per-caller share, and batch and interactive traffic shared one deployment.
 **Permanent Fix.** Retries honour `retry-after` and use exponential backoff with full jitter and a retry budget. Batch traffic gets a separate priority class in the gateway (queued, lower TPM share). Worker concurrency is derived from TPM ÷ average tokens per job.
 **Prevention.** AI capacity goes into the capacity plan (TPM/RPM as quotas, like vCPU). There's a load test of the AI path. There's an alert on the fallback rate and on the cost-per-hour derivative (S32 is its sibling).
@@ -229,16 +229,16 @@ The engineering argument you should be able to make: *the answer to heavyweight 
 
 | Term | Runway example | Who owns it |
 |---|---|---|
-| **SLI**, the measurement | Proportion of `cargo-api` requests (excluding 4xx) served successfully within 300 ms, measured at the ALB/gateway | Engineering |
+| **SLI**, the measurement | Proportion of eligible FinanceTracker requests served successfully within the selected latency threshold, measured at the deployment edge | Engineering |
 | **SLO**, the target | 99.5% over a rolling 30 days | Engineering, agreed with the "business" (you, writing it down) |
-| **SLA**, the promise with consequences | An internal OLA with the "cargo team": 99.0% monthly, with the severity response times above | Service owner / service level management |
+| **SLA**, the promise with consequences | Any service commitment agreed with the FinanceTracker owner, including the applicable response targets | Service owner / service level management |
 | **Error budget** | 0.5% of 30 days ≈ 3.6 hours of bad minutes | Spent on releases and experiments; when it's exhausted, reliability work comes first |
 
 In practice:
 
 - **Alert on burn rate, not on the SLI dipping.** Multi-window, multi-burn-rate alerting (per *The SRE Workbook*, "Alerting on SLOs"): a fast burn (about 2% of budget in 1 h) pages as L2 Sev2; a slow burn (about 10% in 3 days) opens a Sev3 ticket.
 - **Use the budget in a real decision at least once.** For example, freeze feature deploys for a week after S20 used 60% of the budget, and record the decision in the monthly review.
-- **SLOs from M11 onwards:** `cargo-api` availability and latency; `runway-portal` availability; from M19, `ai-gateway` availability *including the degraded path* and a separate fallback-rate objective. AI quality is not an availability SLO. It's measured by the eval set.
+- **SLOs from M11 onwards:** FinanceTracker availability and latency. Use scoped objectives for later platform services, including degraded-mode availability and a separate quality measure for AI responses if the feature is approved.
 - The SLA is always looser than the SLO, which is always looser than what you actually achieve. If you can't explain why, you don't understand the three yet.
 
 ## 11. The monthly operational review

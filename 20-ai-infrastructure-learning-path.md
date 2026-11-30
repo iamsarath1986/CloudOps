@@ -25,7 +25,7 @@ By M19 you will have run ~30 incidents by hand, designed SLOs, built a golden pa
 ```mermaid
 flowchart LR
     subgraph AWS["AWS · EKS"]
-        cargo["cargo-api"] -->|publish job| sqs["SQS shipment-exceptions<br/>+ DLQ"]
+        producer["Isolated synthetic insight producer"] -->|publish job| sqs["SQS insight requests<br/>+ DLQ"]
         sqs --> iw["insights-worker"]
     end
     subgraph AZ["Azure · AKS"]
@@ -45,7 +45,7 @@ flowchart LR
 | Component | Problem it solves | Milestone |
 |---|---|---|
 | **ai-gateway** | Every team calling models directly means N sets of keys, no quotas, no cost attribution, no fallback, no audit. A shared gateway is the platform pattern (ADR-023) | [M19](milestones/M19-ai-infrastructure.md) |
-| **insights-worker** + SQS | LLM latency is variable and quota-limited; synchronous calls from `cargo-api` would couple its SLO to a model's. The queue absorbs bursts and gives backpressure | M19 |
+| **insights-worker** + SQS | Optional workload for approved synthetic examples. A queue absorbs bursts and limits the effect of variable model latency on the producer. | M19 |
 | **Model routing** Azure OpenAI → Bedrock → non-AI | A single provider/region quota is a single point of failure; the non-AI fallback turns "AI down" from an incident into a degradation | M19 |
 | **Self-hosted model lab** | You cannot argue managed vs self-hosted without having measured both (ADR-024) | M19 (timeboxed) |
 | **flightdeck** | Compresses time-to-first-hypothesis for a human during incidents, using the queries you already run by hand (ADR-025) | [M20](milestones/M20-ai-agents-mcp.md) |
@@ -59,7 +59,7 @@ flowchart LR
 - **Network:** private endpoint + private DNS for Azure OpenAI; verify the public endpoint is unreachable from the cluster (reuse S24 skills).
 - **Latency:** time-to-first-token vs total completion time; streaming changes UX, not cost; model latency variance is far larger than a database's, so percentile discipline matters more.
 - **Rate limiting and retries:** `429` is normal feedback, not an outage. Exponential backoff with full jitter; honour `retry-after`; per-team quotas in the gateway so one team cannot starve the rest; **naive retries turn a brief limit into a sustained self-inflicted outage** (S31).
-- **Timeouts, circuit breakers, fallbacks:** exactly as you treated `carrier-sim` in M10–M11.
+- **Timeouts, circuit breakers, fallbacks:** apply the dependency-health and bounded-retry concepts from M10–M11.
 - **Structured outputs and validation:** schema-constrained output validated before use; one repair attempt, then fail closed to the fallback. Two reasons, both needed in interview: correctness, and security (model output is untrusted input).
 - **Caching:** exact-match response cache in Redis keyed on normalised prompt + model + prompt version; hit rate as a cost and latency metric. Semantic caching discussed, deliberately not built (correctness risk).
 - **Queues and async:** SQS with visibility timeouts sized to model latency, DLQ with a runbook, idempotent consumers, poison-message handling, queue depth as the autoscaling signal (KEDA or HPA on external metric).
@@ -75,7 +75,7 @@ flowchart LR
 ### Stage 3 — Agents and MCP for operations (M20)
 - **Tool calling:** the model *requests*; your code decides whether to comply. Every safety property lives on your side of that boundary.
 - **MCP:** servers, clients, tools, resources, transports; remote MCP over Streamable HTTP authenticated with Entra ID. One server serves your agent, your IDE and a colleague's client.
-- **Tool design:** descriptions are prompts; typed, validated arguments; errors written for a model ("service 'cargo' not found; valid: cargo-api, carrier-sim, ..."); bounded, truncated results.
+- **Tool design:** use typed inputs, server-side validation, bounded results, and errors that list only approved targets such as `financetracker-backend`.
 - **Bounding the loop:** max steps, wall-clock timeout, token budget per session, per-tool rate limits.
 - **Read-only by construction** — three independent mechanisms: (1) **identity** (AWS/Azure Reader-equivalent, Kubernetes `view`, read-only Argo CD role); (2) **surface** (no write tool registered; a CI test enumerates the registry and fails the build otherwise); (3) **audit** (every call logged with arguments, result size, identity, latency).
 - **Prompt injection through tool results** (S33): logs are attacker-influenced; delimit and label tool output; the agent's output is advisory text for a human, never an input to automation; test it with a planted log line.

@@ -37,7 +37,7 @@ What you can realistically claim along the way:
 
 | Phase | Wks | Ends wk | ≈ Month | Week-by-week goals |
 |---|:-:|:-:|:-:|---|
-| [M00](milestones/M00-foundations.md) Foundations | 3 | 3 | 1 | w1 Git internals, reflog/bisect drills, branch protection, ADR-001 · w2 `cargo-api` + Postgres + migrations + tests · w3 `carrier-sim`, `Makefile`, CI lint/test, README |
+| [M00](milestones/M00-foundations.md) Foundations | 3 | 3 | 1 | Audit the existing FinanceTracker Compose setup, migrations, isolated tests, and repository checks |
 | [M01](milestones/M01-linux-networking.md) Linux & networking | 5 | 8 | 2 | w1 processes, signals, systemd, journald · w2 filesystems, inodes, cgroups/namespaces, disk incidents · w3 CIDR, routing, TCP failure modes, tcpdump · w4 DNS, TLS, the four TLS errors · w5 `net-triage.sh`, probes, graceful shutdown, network runbook, CIDR plan draft |
 | [M02](milestones/M02-automation.md) Automation | 2 | 10 | 2.6 | w1 Python CLI tool: args, retries with jitter, pagination, tests, packaging · w2 Bash safety template, PowerShell reading/modifying, one small PS module |
 | [M03](milestones/M03-cloud-architecture.md) Cloud architecture | 2 | 12 | 3.1 | w1 regions/AZs, failure domains, stateless design, LB, queues, caches, composite availability · w2 SDD-001, diagram v0, pricing estimate, ADR-002 |
@@ -45,10 +45,10 @@ What you can realistically claim along the way:
 | [M04](milestones/M04-aws-core.md) AWS core | 5 | 18 | 4.7 | w1 Organizations, OUs, accounts, Identity Center, MFA, budgets first · w2 IAM policy evaluation, roles, trust policies, S04 drills · w3 VPC by hand: 3 AZs, IGW, NAT, routes, SG/NACL, S02 · w4 EC2 + systemd + ALB + ACM + Route 53 + RDS + S3 · w5 break it, `manual-build-log.md`, ADR-003/004 |
 | [M05](milestones/M05-terraform.md) Terraform | 5 | 23 | 6 | w1 state, providers, plan reading, S3 backend with `use_lockfile` · w2 modules, `for_each`, `live/` layout, ADR-005 · w3 rebuild M04 in code, destroy the hand-built one, `make up/down` · w4 drift, import, `moved`, S05/S06/S07 · w5 tests, tflint, trivy/checkov, conftest, Infracost |
 | [M06](milestones/M06-containers.md) Containers | 3 | 26 | 6.8 | w1 namespaces/cgroups/layers, multi-stage, non-root, PID 1 · w2 digests, ECR, scanning, SBOM, signing · w3 S08/S09, ADR-006, triage policy |
-| [M07](milestones/M07-cicd.md) CI/CD | 4 | 30 | 7.8 | w1 OIDC to AWS, `build-sign-push`, test pyramid · w2 ECS Fargate dev/prod, promote by digest, approvals · w3 rolling vs blue-green, measured rollback, expand-contract (S10/S11) · w4 `tf-plan-apply`, `drift-detect`, `change-record`, ADR-007 |
+| [M07](milestones/M07-cicd.md) CI/CD | 4 | 30 | 7.8 | Verify federated CI identity, build once and promote FinanceTracker images by digest, record approvals and migrations, and measure rollback on the selected runtime |
 | **R2** | 1 | 31 | 8.1 | **Checkpoint A.** Terraform Associate. Full `make down && make up` timed |
 | [M08](milestones/M08-kubernetes-fundamentals.md) Kubernetes fundamentals | 3 | 34 | 8.9 | w1 control plane, reconciliation, core objects, probes · w2 requests/limits, scheduling, RBAC, NetworkPolicy · w3 Helm vs Kustomize, all of S12, ingress-nginx EOL exercise |
-| [M09](milestones/M09-eks.md) EKS | 5 | 39 | 10.2 | w1 `aws-eks` module, VPC CNI, IP planning, managed node groups · w2 Pod Identity/IRSA, ESO, LB Controller, Gateway API · w3 Karpenter, HPA, PDBs, S13/S14/S15 · w4 zero-downtime ECS→EKS migration as a change · w5 cluster upgrade under traffic (S36), EOL register, ADR-008–011 |
+| [M09](milestones/M09-eks.md) EKS | 5 | 39 | 10.2 | Plan FinanceTracker cut-over and rollback, build the scoped EKS platform, and verify identity, data paths, and lifecycle controls |
 | **R3** | 1 | 40 | 10.4 | AWS Solutions Architect – Associate. Six pod failure states from memory |
 | [M10](milestones/M10-observability.md) Observability | 4 | 44 | 11.5 | w1 OTel SDKs + Collector, trace propagation through SQS · w2 AMP, Loki, Tempo, Grafana as code · w3 RED/USE dashboards, cardinality lab, query library · w4 symptom alerts + runbooks, absence-of-data alert, S16/S17, ADR-012 |
 | [M11](milestones/M11-sre-operations.md) SRE & operations | 4 | 48 | 12.5 | w1 severity matrix, templates, SLOs + burn-rate alerts · w2 L1/L2 tiers, `ems-bridge`, change types + change calendar · w3 `inject-fault.sh`, game day, S18/S20 · w4 failed change → PIR (S35), two RCAs, first operational review, ADR-013 |
@@ -60,7 +60,7 @@ What you can realistically claim along the way:
 | [M15](milestones/M15-security-governance.md) Security & governance | 4 | 65 | 17 | w1 STRIDE threat model, controls matrix · w2 SCPs, Azure Policy audit→deny (S28), conftest in CI · w3 Kyverno, cosign verification, egress control, WAF window · w4 rotation, leaked-credential drill (S27), ADR-019 |
 | [M16](milestones/M16-finops.md) FinOps | 3 | 68 | 17.8 | w1 tag enforcement, budgets, anomaly detection, FOCUS exports · w2 `finops-collector`, OpenCost, unit economics, `idle-detector` · w3 bill-spike investigation (S29), rightsizing, commitment analysis, ADR-020 |
 | **R6** | 1 | 69 | 18 | **Checkpoint C.** Operational review of months 13–18; runbooks followed literally |
-| [M17](milestones/M17-golden-paths.md) Golden paths | 4 | 73 | 19.1 | w1 list every manual onboarding step; design `workload.yaml` README-first · w2 `workload` module + reusable workflows + standard dashboards/SLOs · w3 template repo; onboard `hello-svc` to AWS and Azure, timed · w4 leaky abstraction (S30), breaking v2 + migration guide, ADR-021 |
+| [M17](milestones/M17-golden-paths.md) Golden paths | 4 | 73 | 19.1 | Document onboarding steps, design the workload contract, verify reusable workflows and defaults, and measure onboarding of a FinanceTracker component |
 | [M18](milestones/M18-developer-platform.md) Developer platform | 4 | 77 | 20.1 | w1 catalogue + data catalogue (`catalog/`) · w2 portal SPA (S3+CloudFront) + BFF (AKS), Entra SSO · w3 PR-generating request forms, sandbox account vending · w4 showback, SLO and change-calendar views, stranger test, ADR-022 |
 | **R7** | 1 | 78 | 20.4 | AZ-305 prep window opens. Onboarding time re-measured |
 | [M19](milestones/M19-ai-infrastructure.md) AI infrastructure | 4 | 82 | 21.4 | w1 Azure OpenAI with private endpoint + managed identity; quotas · w2 `ai-gateway`: auth, quotas, cache, metering, breaker, fallback to Bedrock (S31) · w3 `insights-worker` via SQS, eval gate, AI dashboards (S32) · w4 self-hosted CPU model lab, ADR-023/024 |
@@ -80,14 +80,14 @@ Cumulative progress. By the end of each month, this is what exists and runs.
 
 | Month | Working on | Runway at the end of the month |
 |:-:|---|---|
-| 1 | M00 → M01 | A protected repository, ADR-001, `cargo-api` + `carrier-sim` running under docker-compose with green tests |
+| 1 | M00 → M01 | Existing FinanceTracker startup, PostgreSQL persistence, and isolated checks documented with evidence |
 | 2 | M01 | Health/readiness probes, graceful shutdown, JSON logs, `net-triage.sh`, a network runbook, a CIDR plan on paper |
 | 3 | M01 → M02 → M03 | A packaged Python ops CLI with tests, Bash and PowerShell templates, SDD-001 and a v0 architecture with a cost estimate |
 | 4 | R1 → M04 | An AWS Organization with accounts and SSO, budgets in place, IAM drills done, a hand-built VPC |
-| 5 | M04 → M05 | `cargo-api` live over HTTPS on EC2/systemd behind an ALB with RDS. The manual build log. Terraform state and first modules |
+| 5 | M04 → M05 | FinanceTracker Compose on EC2 with HTTPS, backups, and a deployment log. Terraform state and first modules |
 | 6 | M05 | The environment rebuilt from Terraform and the hand-built one destroyed. `make up/down`. Drift and import drills done, and IaC quality gates running |
 | 7 | M06 | Hardened, signed, scanned images in ECR by digest. The SBOM and triage policy committed |
-| 8 | M07 → R2 | **Checkpoint A.** `cargo-api` on ECS Fargate in dev and prod through reusable workflows. OIDC, no stored keys, measured rollback. Terraform Associate |
+| 8 | M07 → R2 | **Checkpoint A.** FinanceTracker released through reusable workflows to the selected runtime. OIDC, digest promotion, and measured rollback |
 | 9 | M08 | All workloads running on local `kind` with probes, limits, NetworkPolicy and Helm. The pod-failure triage runbook |
 | 10 | M09 | EKS in Terraform with Karpenter, Pod Identity, ESO, ALB and Gateway API. ECS migrated off with zero downtime |
 | 11 | M09 → R3 → M10 | A cluster upgrade done under traffic. The EOL register. AWS SAA. OTel traces through API → SQS → worker |
@@ -98,8 +98,8 @@ Cumulative progress. By the end of each month, this is what exists and runs.
 | 16 | M14 → R5 | AKS running the portal BFF. Argo CD delivering to both clusters. AZ-104 |
 | 17 | M15 | Threat model and controls matrix. Policy at four enforcement points. Signed-image admission. The leaked-credential drill done |
 | 18 | M16 → R6 | **Checkpoint C.** FOCUS cost data from both clouds, OpenCost, cost per 1k requests, a bill-spike investigation with before/after numbers |
-| 19 | M17 | The `workload` module, template repository and standard telemetry. `hello-svc` onboarded to AWS, timed |
-| 20 | M17 → M18 | `hello-svc` onboarded to Azure too. v2 migration done. Catalogue and data catalogue published. Portal SSO |
+| 19 | M17 | Verified workload contract, delivery defaults, and timed FinanceTracker onboarding |
+| 20 | M17 → M18 | Verified version migration and an approved service catalogue and self-service request flow |
 | 21 | M18 → R7 → M19 | Self-service requests and sandbox account vending through PRs. Showback. Azure OpenAI behind a private endpoint |
 | 22 | M19 → M20 | `ai-gateway` with fallback to Bedrock, the async `insights-worker`, an eval gate, AI cost per summary. The MCP server's first tools |
 | 23 | M20 → R8 → M21 | `flightdeck` scored on replayed incidents. SA Pro or AZ-305. The local datacentre projected via Arc and SSM |

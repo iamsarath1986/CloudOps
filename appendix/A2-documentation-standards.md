@@ -42,7 +42,7 @@ So documentation in Runway is **part of the engineering work**. A milestone is n
 ## 3. Naming and metadata
 
 - Sequential IDs that are never reused: `ADR-001`, `SDD-001`, `INC-001`, `PRB-001`, `CHG-001`.
-- File names: `<ID>-<kebab-case-summary>.md`. Incident summaries describe the **symptom**, not the cause: `INC-014-checkout-latency-p95-6x.md`, not `INC-014-carrier-timeout.md`.
+- Use `<ID>-<kebab-case-summary>.md` for file names. Describe the observed symptom, such as `INC-014-dashboard-latency-p95-6x.md`.
 - Every document starts with a status line: `Status: Draft | Accepted | Superseded by ADR-0NN | Closed`, plus owner and date.
 - Superseded ADRs are never deleted. They are marked superseded and link forward. The history of decisions is the evidence of judgement.
 - `docs/adr/README.md` and `docs/incidents/README.md` hold an index table, updated by PR.
@@ -223,31 +223,31 @@ Successful | Failed (→ INC-NNN + PIR) | Rolled back   ·   Completed at:
 ### 4.8 Data catalogue entry — `catalog/data/<dataset>.yaml`
 
 ```yaml
-dataset: cargo-shipments
-description: Shipment records, statuses and ETAs for internal cargo tracking
-owner: team-cargo
+dataset: financetracker-transactions
+description: Personal income and expense records used by the transactions and dashboard views
+owner: <FinanceTracker owner>
 steward: <person/role accountable for quality>
-system: cargo-api
+system: FinanceTracker
 location:
   cloud: aws
-  service: rds-postgresql
-  account: workloads-prod
+  service: PostgreSQL on the FinanceTracker EC2 Compose host
+  account: <approved AWS account label>
   region: <region>
-  schema: public.shipments
-classification: internal            # public | internal | confidential | restricted
-contains_pii: false
+  schema: public.transactions
+classification: <approved classification for personal financial records>
+contains_pii: <verify from the schema and allowed input>
 residency: <region/country constraint, if any>
-retention: 7y
+retention: <approved retention period>
 backup:
-  method: rds-automated + cross-region snapshot copy
-  rpo: 5m
-  last_restore_test: 2027-03-14
-consumers: [eta-worker, insights-worker, runway-portal]
+  method: <verified PostgreSQL backup procedure>
+  rpo: <approved recovery-point objective>
+  last_restore_test: <date of verified restore>
+consumers: [FinanceTracker backend, dashboard summary]
 lineage:
-  upstream: [carrier-sim]
-  downstream: [shipment-exception summaries (insights-worker)]
-access: role-based via IAM Identity Center group runway-cargo-readers
-quality_checks: [not-null ETA for in-transit, referential integrity]
+  upstream: [authenticated transaction entry, recurring transaction generation]
+  downstream: [account balances, dashboard summaries, budget progress]
+access: FinanceTracker backend database role and approved restore operators
+quality_checks: [account and category referential integrity, valid transaction amount and date]
 ```
 The portal renders these entries (M18). Adding a data store without an entry fails the golden-path policy check.
 
@@ -258,8 +258,8 @@ The portal renders these entries (M18). Adding a data store without an entry fai
 |---|---|---|---|---|---|---|---|
 | EKS | 1.xx | <date> | 1.yy | forced upgrade, unsupported | CHG-0NN, M14 | platform | Planned |
 | ingress-nginx | n/a (local labs) | retired Mar 2026 | Gateway API | no security fixes | ADR-009 | platform | Done |
-| PostgreSQL | 1x | <date> | 1y | extended-support charges | CHG-0NN | cargo | Open |
-| Python base image | 3.1x | <date> | 3.1y | CVEs unpatched | CHG-0NN | cargo | Open |
+| PostgreSQL | 1x | <date> | 1y | extended-support charges | CHG-0NN | FinanceTracker owner | Open |
+| Python base image | 3.1x | <date> | 3.1y | CVEs unpatched | CHG-0NN | FinanceTracker owner | Open |
 | Terraform AWS provider | 5.x/6.x | — | next major | breaking changes | CHG-0NN | platform | Watching |
 ```
 Review it every revision week. An EOL date that passes without a plan is an incident you scheduled for yourself.

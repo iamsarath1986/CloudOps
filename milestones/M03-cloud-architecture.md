@@ -2,7 +2,17 @@
 
 *Phase 03 · ~2 weeks · Months ~2.6–3.1 · Prerequisites: M01 · Unlocks: M04 (AWS core), M13 (Azure core)*
 
+## FinanceTracker tasks
+
+- [ ] Document the first FinanceTracker deployment’s requirements and measurable targets for availability, latency, recovery time, and acceptable data loss.
+- [ ] Diagram user, deployment, and recovery paths from the actual service and dependency inventory. Verify the local user path against the running application.
+- [ ] Compare options for compute, networking, and database placement. Record the chosen single-EC2 baseline, key failure modes, and the conditions for revisiting it.
+- [ ] Estimate the target design’s monthly cost and storage growth using documented assumptions. Record how those estimates will be checked after deployment.
+- [ ] Review the scoped design against the documented requirements and record remaining risks and owners.
+
 ## Why this phase exists
+
+- [ ] **Optional section review.** Identify the FinanceTracker goal this phase supports.
 
 The JD's first responsibility is to *"develop IT solutions that meet customer requirements … robust, appropriate, of high quality, conforming to corporate standards"*, and it asks you to *"develop solution architecture for assigned projects in accordance with established EA standards"* and *"ensure that the developed architecture/solution meets service-level requirements in terms of expected availability, capacity, continuity, security, performance, and reliability."* That is architecture work, and a *Senior* engineer is expected to do it.
 
@@ -11,6 +21,8 @@ This phase deliberately contains **no cloud console**. You learn the ideas that 
 You also write **Runway's first Solution Design Document** and **ADR-002** (AWS first). Being able to defend a design on paper before building it is the Senior skill the JD describes.
 
 ## Concepts to learn
+
+- [ ] **Optional section review.** Connect the concepts needed for this phase to a FinanceTracker task.
 
 Read [Appendix A1](../appendix/A1-cloud-architecture-concepts.md) alongside this milestone; it is the concept-to-service map.
 
@@ -34,6 +46,8 @@ Read [Appendix A1](../appendix/A1-cloud-architecture-concepts.md) alongside this
 
 ## Architecture decisions in this phase
 
+- [ ] **Optional section review.** Review the options and trade-offs that apply to FinanceTracker’s architecture.
+
 ### ADR-002 — AWS first, Azure second
 - **Problem:** The JD requires *"proficiency in managing and operating AWS and Azure"*. Learning both at once halves the depth of each.
 - **Options:** (a) Azure first; (b) AWS first; (c) both in parallel.
@@ -48,24 +62,30 @@ Read [Appendix A1](../appendix/A1-cloud-architecture-concepts.md) alongside this
 
 ## Hands-on labs
 
+- [ ] **Optional section review.** Review the lab outcomes and identify any checks that could support the FinanceTracker work.
+
 These are paper and whiteboard labs. Being able to do them without a console is the point.
 
 1. **Composite availability.** Compute the availability of: ALB → 2 app instances in 2 AZs → single-AZ database; then with a Multi-AZ database. Explain where the nines went.
 2. **Find the single points of failure** in three diagrams (a classic VM + DB, a Kubernetes app with one NAT gateway, a queue-based system with one consumer). Name the failure, the blast radius and the fix, with its cost.
-3. **Queue semantics.** Simulate at-least-once delivery with `carrier-sim` and a local Redis list: kill a consumer mid-message. Prove duplicate processing, then make the consumer idempotent.
-4. **Cache stampede.** Expire a hot key under load (local `hey` or `k6` against `cargo-api` with a naive cache). Watch the database spike. Fix with request coalescing or TTL jitter.
-5. **RTO/RPO worksheet.** For each Runway data store (shipments DB, object storage, Terraform state, logs), write the RTO/RPO you would *want*, the strategy that achieves it and the cost class. This becomes an input to M12.
+3. **Queue semantics.** Use a paper example of a retried synthetic job to compare duplicate delivery with an idempotent consumer. Revisit queues if an actual asynchronous requirement appears.
+4. **Caching trade-offs.** Use `GET /dashboard/summary` to reason about latency, freshness, and invalidation before considering a cache.
+5. **RTO/RPO worksheet.** Start with FinanceTracker’s PostgreSQL data and include backup storage, Terraform state, and logs as those components enter scope. Record recovery goals and strategies as inputs to M12.
 6. **Estimate a delivery.** Estimate effort and monthly cost for "Runway v1 on AWS" (M04–M09) as a range with stated assumptions. You will compare with actuals — this practises the JD's "guide Project Managers … according to agreed costs and timescales".
 
 ## Project implementation
 
-- `docs/solution-designs/SDD-001-runway-v1.md` — the first Solution Design Document using the template in [Appendix A2](../appendix/A2-documentation-standards.md): context, requirements (incl. NFRs: availability target, RTO/RPO, latency, security, cost ceiling), constraints (budget, 10 h/week, lab not production), options, the chosen logical architecture (vendor-neutral: edge → L7 LB → stateless API tier → queue + worker → relational DB + cache + object storage), risks, cost estimate, delivery estimate.
-- `docs/architecture/logical-architecture.md` with a Mermaid diagram and three request paths (read, write, async ETA recompute) traced hop by hop.
+- [ ] **Optional section review.** Compare the proposed implementation with the FinanceTracker components in scope.
+
+- `docs/solution-designs/SDD-001-runway-v1.md` — use the [design template](../appendix/A2-documentation-standards.md) to document availability, RTO/RPO, latency, security, costs, and the Compose baseline: browser → frontend/proxy → FastAPI → PostgreSQL.
+- `docs/architecture/logical-architecture.md` with a diagram of dashboard reads, transaction writes, and deployment or restore paths.
 - `docs/adr/ADR-002-aws-first-azure-second.md`.
 - `docs/estimates/runway-v1-estimate.md` — ranges and assumptions.
-- `cargo-api`: add an in-process cache-aside layer against a local Redis for `GET /shipments/{id}` and an idempotent consumer for the ETA recompute queue (local Redis list for now; SQS in M04). Keep it small.
+- Document what measured conditions would justify a cache, queue, or managed database later.
 
 ## Engineering problems to hit deliberately
+
+- [ ] **Optional section review.** Review the listed failure symptoms and the signals that could distinguish their causes.
 
 | Problem | How to cause it | What you should learn |
 |---|---|---|
@@ -77,27 +97,35 @@ These are paper and whiteboard labs. Being able to do them without a console is 
 
 ## Troubleshooting exercises
 
-- **"After the nightly ETA job, some shipments show two ETA-change notifications."** Cause: at-least-once delivery plus a non-idempotent consumer. Diagnose from logs with `request_id`/message IDs.
+- [ ] **Optional section review.** Walk through the diagnostic steps for a relevant example using the evidence described.
+
+- **"A user sees duplicate synthetic transactions after a retry."** Compare the request and database evidence in an isolated test. Identify which write operations are safe to retry.
 - **"Every hour on the hour the database CPU spikes and the API slows down."** Cause: synchronised TTL expiry of hot keys. Prove it from timing correlation before you touch the cache code.
 
-## Deliverables
+## Runway deliverables
 
-- [ ] `docs/solution-designs/SDD-001-runway-v1.md`
-- [ ] `docs/architecture/logical-architecture.md` with diagram and three request paths
-- [ ] `docs/adr/ADR-002-aws-first-azure-second.md` — rejected options argued at greater length than the decision
-- [ ] `docs/continuity/rto-rpo-worksheet.md`
-- [ ] `docs/estimates/runway-v1-estimate.md`
-- [ ] Idempotent consumer and cache-aside in `cargo-api`, with tests for duplicate delivery
+- [ ] **Optional section review.** Identify which example artifacts are useful references for the FinanceTracker deliverables.
 
-## Completion criteria
+- `docs/solution-designs/SDD-001-runway-v1.md`
+- `docs/architecture/logical-architecture.md` with diagram and three request paths
+- `docs/adr/ADR-002-aws-first-azure-second.md` — rejected options argued at greater length than the decision
+- `docs/continuity/rto-rpo-worksheet.md`
+- `docs/estimates/runway-v1-estimate.md`
+- Recorded criteria for introducing cache or asynchronous processing if needed
+
+## Runway completion criteria
+
+- [ ] **Optional section review.** Compare the example criteria with the verification evidence required for the FinanceTracker tasks.
 
 - Draw Runway's logical architecture from memory and trace a write request through every hop, naming the failure mode at each.
 - Compute composite availability for two variants and explain the difference in one sentence.
 - Explain backup vs replication with a concrete data-loss scenario.
-- Explain at-least-once delivery and demonstrate your consumer is idempotent with a test.
+- Explain retry and duplicate-write risks using the actual FinanceTracker API contract.
 - Present SDD-001 in ten minutes to someone (or a recording) and answer "what did you reject and why?" for three decisions.
 
 ## Mentor checkpoints
+
+- [ ] **Optional section review.** Review the prompts and capture any questions relevant to the current work.
 
 - **Design review (the important one):** bring SDD-001 before writing ADR-002. Expect: "Which NFR drives the most cost?", "What happens when the database is unavailable for five minutes?", "Why is this not over-engineered for a lab?"
 - **Estimate review:** the mentor will challenge assumptions, not numbers. Keep the estimate — you will compare it with actuals at M09.
@@ -105,12 +133,16 @@ These are paper and whiteboard labs. Being able to do them without a console is 
 
 ## Resources
 
+- [ ] **Optional section review.** Consult a listed resource for a concept or task in this milestone.
+
 - AWS Well-Architected Framework — read the Reliability pillar ("Design principles", "Workload architecture", "Failure management") and the Cost Optimization pillar's design principles.
 - Azure Well-Architected Framework — the Reliability checklist (compare the vocabulary with AWS's; the ideas are the same).
 - Michael Nygard, *Release It!* (2nd ed.) — ch. 4 (Stability Antipatterns) and ch. 5 (Stability Patterns).
 - Martin Kleppmann, *Designing Data-Intensive Applications* — ch. 1 (reliability, scalability, maintainability) and ch. 5 (replication).
 
 ## Estimate vs actual
+
+- [ ] **Optional section review.** Review the estimate and compare it with measured effort or cost when available.
 
 | | Hours | Cost |
 |---|---|---|

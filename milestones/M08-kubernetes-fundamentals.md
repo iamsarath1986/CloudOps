@@ -6,13 +6,25 @@
 
 ---
 
+## FinanceTracker tasks
+
+- [ ] Start a local Kubernetes cluster and deploy FinanceTracker with its built images and a disposable database. Verify a fresh install and a successful user request.
+- [ ] Configure Deployments, Services, application configuration, secrets, and a supported route for the frontend and API. Verify traffic reaches the intended workloads.
+- [ ] Configure startup, readiness, and liveness probes, resource requests, and applicable disruption and scheduling controls. Verify the deployed settings and rollout behavior.
+- [ ] Apply namespace access and network controls. Verify the intended application paths and denied access for an unauthorized test identity.
+- [ ] Write a pod and service runbook using observed events, logs, service endpoints, and rollout output.
+
 ## Why this phase exists
+
+- [ ] **Optional section review.** Identify the FinanceTracker goal this phase supports.
 
 The JD asks for an *"understanding of containerisation and orchestration technologies such as Docker, Kubernetes, Amazon EKS, Azure AKS"*, and it expects you to be *"troubleshooting across application and cloud infrastructure layers"*. Kubernetes sits between those two layers, and on most platforms it is where the majority of incidents turn up.
 
 It comes after containers (M06), because Kubernetes schedules containers and knowing images is a precondition. It comes after CI/CD (M07), because you should already have an artefact promoted by digest. It comes before EKS (M09) for two reasons. EKS adds a whole cloud layer of failure (VPC CNI, IAM, load balancer controllers), and you cannot tell a cloud failure from a Kubernetes failure until you know what Kubernetes on its own looks like. And every minute spent learning pod basics on EKS is a minute of control plane billing.
 
 ## Concepts to learn
+
+- [ ] **Optional section review.** Connect the concepts needed for this phase to a FinanceTracker task.
 
 **Architecture and the core idea**
 - Control plane: `kube-apiserver` (the only thing that talks to etcd), etcd (the state), the scheduler, and the controller manager. Node components: kubelet, kube-proxy (or an eBPF replacement), and the container runtime (containerd) behind the CRI.
@@ -49,6 +61,8 @@ It comes after containers (M06), because Kubernetes schedules containers and kno
 
 ## Architecture decisions in this phase
 
+- [ ] **Optional section review.** Review the options and trade-offs that apply to FinanceTracker’s architecture.
+
 No new ADR is numbered here. The ADRs for traffic entry and the runtime move (ADR-008, ADR-009) are written in M09 against a real cloud. Make one local design decision and record it in the chart README:
 
 | Problem | Options | Decision | Trade-offs |
@@ -57,31 +71,37 @@ No new ADR is numbered here. The ADRs for traffic entry and the runtime move (AD
 
 ## Hands-on labs
 
+- [ ] **Optional section review.** Review the lab outcomes and identify any checks that could support the FinanceTracker work.
+
 Use `kind` (or `k3d`) with three nodes and Calico installed so NetworkPolicy is enforced.
 
 1. **Trace the apply path.** Run `kubectl apply` on a Deployment with `-v=8`. Watch `kubectl get events -w` in a second terminal. Write down each controller's action in order. *Proves: you understand reconciliation.*
 2. **Kill things.** Delete a pod, then a ReplicaSet, then the Deployment. Predict what comes back each time before you do it. *Proves: ownership and controllers.*
 3. **Service plumbing.** Create a Service, run `kubectl get endpointslices`, then break the selector with a typo. The Service exists and has zero endpoints. Resolve names from a debug pod (`kubectl debug` / `nicolaka/netshoot`) and explain `ndots`. *Proves: selectors → endpoints → DNS.*
 4. **Probe self-harm.** Set a liveness probe with a 1 s timeout on an endpoint that takes 2 s at start-up. Watch the restart loop. Fix it with a startup probe. Then make readiness depend on Postgres, stop Postgres, and watch the pod leave endpoints *without* restarting. *Proves: the three probes do different jobs.*
-5. **Resource shapes.** Run a memory hog with a 64Mi limit: OOMKilled, exit code 137, `lastState.terminated.reason`. Run `cargo-api` with a 100m CPU limit under `hey`/k6: p99 explodes while `kubectl top` looks unremarkable. *Proves: throttling ≠ OOM.*
+5. **Resource shapes.** Inspect CPU throttling and memory usage for FinanceTracker’s backend with synthetic traffic in a local Kubernetes environment. Compare the pod metrics with request latency.
 6. **Scheduling.** Taint a node, then use tolerations, anti-affinity (two replicas never on one node) and topology spread. Request 64 CPU and read the `FailedScheduling` event verbatim. *Proves: you can read the scheduler's reasons.*
 7. **Rollout and rollback.** Deploy a broken tag with `maxUnavailable: 0`. The rollout stalls and the service stays up. Run `kubectl rollout undo` and time it. Repeat with `maxUnavailable: 100%` and see the difference. *Proves: rollout settings are availability settings.*
 8. **Config and Secrets.** Mount a ConfigMap as a file and as an env var, then change it. Only the file changes, after a delay. Base64-decode a Secret as a user who can `get secrets`. *Proves: Secrets are access-controlled data, not encrypted data.*
 9. **State.** Create a StatefulSet with a PVC per replica. Delete a pod: same name, same volume. Delete the StatefulSet: the PVCs survive. Understand why. *Proves: identity + storage lifecycle.*
-10. **RBAC + NetworkPolicy.** Create a `dev-readonly` user and a ServiceAccount, and check both with `kubectl auth can-i --list --as`. Apply default-deny to the `cargo` namespace, watch everything break (including DNS), then allow exactly what is needed. *Proves: least privilege at both the API and the packet layer.*
+10. **RBAC and NetworkPolicy.** Verify permissions for the FinanceTracker service account and confirm the intended routes among the frontend, backend, database, and DNS.
 11. **HPA.** Install metrics-server, create an HPA on CPU, run load and watch it scale. Remove the requests and watch the HPA report `<unknown>`. *Proves: HPA depends on requests.*
-12. **The EOL exercise.** Expose `cargo-api` through ingress-nginx. Then migrate it to Gateway API (Envoy Gateway locally) with a written cut-over checklist. Keep the checklist, because it becomes the template for ADR-009. *Proves: you can replace a retired component methodically.*
+12. **Ingress lifecycle.** Document the steps and smoke checks for replacing a local ingress implementation in front of FinanceTracker.
 
 ## Project implementation
 
-- `charts/runway-service/`: one Helm chart used by `cargo-api`, `carrier-sim` and `eta-worker`. It sets non-negotiable defaults: `runAsNonRoot`, `readOnlyRootFilesystem`, dropped capabilities, all three probes, requests (and memory limits; CPU limits off by default, with the reason written in the README), a PodDisruptionBudget, topology spread and standard labels (`app.kubernetes.io/*`, `runway.io/service`, `runway.io/owner`).
+- [ ] **Optional section review.** Compare the proposed implementation with the FinanceTracker components in scope.
+
+- Model the Vue frontend and FastAPI backend with Kubernetes Deployments and Services. Use a disposable PostgreSQL instance and measure readiness, resource use, and rollout behavior.
 - `platform/k8s/local/`: a kind config (3 nodes), Calico, metrics-server and Envoy Gateway. `make kind-up` / `make kind-down`.
-- Namespaces `cargo` and `platform` with ResourceQuota and LimitRange. Default-deny NetworkPolicy plus explicit allows (ingress from the gateway, egress to Postgres/Redis/DNS/carrier-sim).
-- Postgres and Redis as StatefulSets **for the local lab only**. RDS replaces Postgres in M09. Redis stays in-cluster, as the spec says.
-- `eta-worker` as a Deployment consuming a local SQS stand-in (ElasticMQ/LocalStack), because the real SQS arrives in M09.
+- A FinanceTracker namespace with resource controls and network rules for gateway ingress, DNS, and the intended PostgreSQL connection.
+- Run disposable PostgreSQL for local verification. Decide how to host and migrate persistent data before an EKS deployment.
+- Use a separate, disposable database for local testing and document how any fixtures are seeded.
 - `docs/runbooks/pod-failure-triage.md` (first version): the six failure states, three commands each.
 
 ## Engineering problems to hit deliberately
+
+- [ ] **Optional section review.** Review the listed failure symptoms and the signals that could distinguish their causes.
 
 | Problem | How to cause it | What you should learn |
 |---|---|---|
@@ -95,6 +115,8 @@ Use `kind` (or `k3d`) with three nodes and Calico installed so NetworkPolicy is 
 
 ## Troubleshooting exercises
 
+- [ ] **Optional section review.** Walk through the diagnostic steps for a relevant example using the evidence described.
+
 Work each one from the symptom only. Have a script (or a friend) inject the fault so you do not know the cause.
 
 - **S12, "Pods never become Ready".** Four variants, injected at random: a wrong image tag (ImagePullBackOff), a missing ConfigMap key (CreateContainerConfigError), an app crash on a bad env var (CrashLoopBackOff), and readiness pointed at a stopped dependency. **Target: identify the variant in under five minutes each using only `kubectl get/describe/logs --previous/events`.**
@@ -104,26 +126,32 @@ Work each one from the symptom only. Have a script (or a friend) inject the faul
 
 Write S12 up in full (Detection → Investigation → Mitigation → Root Cause → Permanent Fix → Prevention) as `docs/incidents/INC-0xx-pods-not-ready.md`, even though it was local. The format is the habit.
 
-## Deliverables
+## Runway deliverables
 
-- [ ] `charts/runway-service/` with a README explaining every default and why
-- [ ] `platform/k8s/local/` + `make kind-up` / `make kind-down`
-- [ ] Runway's three workloads running locally with probes, requests, PDBs, spread, quotas, default-deny NetworkPolicy
-- [ ] `docs/runbooks/pod-failure-triage.md`: six states, symptoms, three commands each, likely causes
-- [ ] `docs/architecture/k8s-apply-path.md`: your diagram of `kubectl apply` → running pod
-- [ ] Gateway API cut-over checklist (input to ADR-009)
-- [ ] One incident record (S12)
+- [ ] **Optional section review.** Identify which example artifacts are useful references for the FinanceTracker deliverables.
 
-## Completion criteria
+- `charts/runway-service/` with a README explaining every default and why
+- `platform/k8s/local/` + `make kind-up` / `make kind-down`
+- FinanceTracker’s frontend and backend running locally with a disposable PostgreSQL database, applicable probes, resource controls, and network policies
+- `docs/runbooks/pod-failure-triage.md`: six states, symptoms, three commands each, likely causes
+- `docs/architecture/k8s-apply-path.md`: your diagram of `kubectl apply` → running pod
+- Gateway API cut-over checklist (input to ADR-009)
+- One incident record (S12)
 
-- From a blank terminal, `make kind-up && make deploy-local` gives three Ready workloads in under 10 minutes.
+## Runway completion criteria
+
+- [ ] **Optional section review.** Compare the example criteria with the verification evidence required for the FinanceTracker tasks.
+
+- A fresh local Kubernetes install brings up the FinanceTracker frontend and backend and verifies a user request against disposable PostgreSQL.
 - You diagnose all four S12 variants plus S09 **in under 5 minutes each**, from `kubectl` alone, with the fault injected blind.
 - You draw the `kubectl apply` → running pod path from memory, naming each component and what it writes.
 - You explain requests versus limits and how each affects scheduling, QoS, HPA, throttling and OOM, with the numbers from lab 5.
-- `kubectl auth can-i --list --as=system:serviceaccount:cargo:cargo-api` shows only what the workload needs, and you can justify each verb.
+- `kubectl auth can-i --list --as=system:serviceaccount:financetracker:backend` shows the expected permissions for the example backend service account.
 - Removing any single NetworkPolicy allow rule breaks exactly the path you predict.
 
 ## Mentor checkpoints
+
+- [ ] **Optional section review.** Review the prompts and capture any questions relevant to the current work.
 
 - **Before you build:** bring the `runway-service` chart's values schema and your default choices (especially "no CPU limits"). Expect to defend each default.
 - **During:** bring lab 5's latency numbers and lab 12's cut-over checklist.
@@ -132,12 +160,16 @@ Write S12 up in full (Detection → Investigation → Mitigation → Root Cause 
 
 ## Resources
 
+- [ ] **Optional section review.** Consult a listed resource for a concept or task in this milestone.
+
 1. **Kubernetes docs:** *Concepts → Workloads*, *Services, Load Balancing and Networking* (Service, EndpointSlices, DNS, Gateway API, NetworkPolicy), *Configuration → Resource Management for Pods and Containers*, *Tasks → Monitoring, Logging, and Debugging → Troubleshoot Applications*.
 2. ***Kubernetes Up & Running*, 3rd ed.** Chapters on Pods, Labels, Service Discovery, ReplicaSets, Deployments, ConfigMaps & Secrets, RBAC.
 3. **Kubernetes the Hard Way (Hightower).** Do it once, end to end, on local VMs. You are not learning to run clusters this way. You are learning what EKS hides.
 4. **Gateway API docs (gateway-api.sigs.k8s.io):** *Concepts → API Overview, Roles and Personas*, and the Kubernetes blog post announcing the ingress-nginx retirement.
 
 ## Estimate vs actual
+
+- [ ] **Optional section review.** Review the estimate and compare it with measured effort or cost when available.
 
 | | Hours | Cost |
 |---|---|---|

@@ -93,15 +93,15 @@ Each is run as an incident (S29, S32) with the Detection → Investigation → M
 | 1 | Private-subnet workloads pull images and call S3 through the NAT Gateway; run a load test | Daily rate-of-change alert, not only the monthly budget | NAT "bytes processed" dominating; fix with S3 gateway + ECR interface endpoints; quantify the trade-off of interface endpoint hourly cost |
 | 2 | Raise HPA `maxReplicas` and leave a k6 test running over a weekend; Karpenter scales out | Cost anomaly alert; node count panel | Two causes, not one: a config change and a forgotten test; permanent fix: nodes-above-baseline alert, load tests with TTLs |
 | 3 | Add a high-cardinality label and debug-level logging to one service | Observability cost panel; AMP/CloudWatch ingest | Metrics series explosion and log GB/day; fix at the Collector; set per-service ingest budgets |
-| 4 | Detach volumes, leave snapshots and an unused ALB after an ECS→EKS migration | `idle-detector` report | "Migration debris" — the resources nobody owns after a change; fix with ownership tags and post-change clean-up in the change template |
+| 4 | Review utilization and ownership for volumes, snapshots, and load balancers after an approved FinanceTracker migration | Inventory or idle-resource report | Identify resources that need an owner or a documented retirement decision |
 | 5 | Disable the ai-gateway response cache and ship a prompt that inlines full log dumps | Tokens/minute and cost-rate alert per team | Prompt bloat × cache miss; fix with context limits, cache, and per-team token budgets (S32) |
 | 6 | Cross-AZ chatter: pin a chatty client and server in different AZs | Data transfer line item | Inter-AZ transfer; topology-aware routing or co-location, with the availability trade-off written down |
 
 ## 6. Unit economics
 
 The senior move is to talk about cost **per unit of value**, not per month:
-- cost per 1,000 `cargo-api` requests (by environment)
-- cost per shipment-exception summary (tokens + queue + compute)
+- cost per 1,000 FinanceTracker API requests (by environment)
+- cost per approved synthetic insight summary when the M19 workload is in scope (tokens, queue, and compute)
 - cost per onboarded service per month (platform overhead ÷ services)
 - cost per flightdeck investigation
 

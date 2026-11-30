@@ -17,9 +17,9 @@ Your draft listed 21 phases (0–20). The content is almost all kept. What chang
 | 5 | **FinOps moved before platform engineering** | Phase 17, after the IDP | **M16**, before golden paths | The golden path must *carry* cost allocation: tags, showback and budgets per workload. Cost has to be a design input before you standardise, not a report added afterwards. |
 | 6 | **Security basics are never deferred** | Security as Phase 13 | IAM from **M04**, supply chain in **M06**, pod security in **M09**, then the full multi-cloud security phase at **M15** | Retrofitting security is exactly the habit the JD's "solutions meet architectural and security standards" line screens out. M15 is where you *govern* security across two clouds, not where it first appears. |
 | 7 | **AI split in two, and kept last** | One AI phase (18) | **M19** AI infrastructure and workloads + **M20** agents and MCP | Running an AI dependency (quotas, fallback, cost, gateway) and building a bounded agent are different skills. Both need the platform underneath them, and the agent needs a history of real incidents to be measured against. |
-| 8 | **A first container runtime before Kubernetes (new)** | Straight from Docker to Kubernetes | **M07** CI/CD targets **ECS Fargate**; **M09** migrates it to EKS | This gives you a real "why Kubernetes?" answer (ADR-008). It also makes you do a zero-downtime migration, which is change management and end-of-life replacement, both named in the JD. |
+| 8 | **Release engineering on the current runtime** | Straight from Docker to Kubernetes | **M07** verifies CI/CD for FinanceTracker’s existing runtime, and **M09** evaluates EKS | A verified release and rollback path supports a later migration. |
 | 9 | **Kubernetes fundamentals are local and short** | Separate phase at full length | **M08**, 3 weeks on `kind`/`k3d`, free | Don't pay for a cloud cluster just to watch a pod start. Spend cloud money on what only a real cluster teaches: node pools, Karpenter, VPC CNI, cloud identity, load balancers and upgrades. |
-| 10 | **Docker kept after Terraform, as you proposed** | Phase 7 | **M06** | This works because M04–M05 run `cargo-api` as a **systemd** service on EC2. You learn exactly what a container replaces before you replace it. |
+| 10 | **Docker production hardening follows infrastructure work** | Phase 7 | **M06** | FinanceTracker already uses Docker. M06 verifies and hardens its production images and delivery pipeline inputs. |
 | 11 | **Hybrid stays near the end** | Phase 19 | **M21** | Arc, SSM and VPN cost little but depend on both clouds' identity and governance being in place (M13, M15). It can move ahead of M19 if you need it to. |
 | 12 | **A capstone replaces "final architecture"** | Phase 20 | **M22** | This phase ends with the brief's Step 20 test: you get a new requirement and design the whole system on paper, unaided. |
 
@@ -33,7 +33,7 @@ Weeks are build weeks at about 10 h/week. **R** is a revision week, when you bui
 
 | Phase | Milestone | Weeks | Ends ≈ month | Cloud spend |
 |---|---|:-:|:-:|---|
-| M00 | [Engineering foundations and the boring workload](milestones/M00-foundations.md) | 3 | 1 | none |
+| M00 | [Engineering foundations and the FinanceTracker audit](milestones/M00-foundations.md) | 3 | 1 | none |
 | M01 | [Linux and networking](milestones/M01-linux-networking.md) | 5 | 2 | none (local VMs) |
 | M02 | [Python, Bash and PowerShell automation](milestones/M02-automation.md) | 2 | 2.6 | none |
 | M03 | [Cloud architecture fundamentals + first SDD](milestones/M03-cloud-architecture.md) | 2 | 3.1 | none (pricing calculators only) |
@@ -41,10 +41,10 @@ Weeks are build weeks at about 10 h/week. **R** is a revision week, when you bui
 | M04 | [AWS core infrastructure, identity-first, built by hand](milestones/M04-aws-core.md) | 5 | 4.7 | low, new-account credits |
 | M05 | [Terraform: from first apply to team practice](milestones/M05-terraform.md) | 5 | 6 | low |
 | M06 | [Docker, images and the supply chain](milestones/M06-containers.md) | 3 | 6.8 | very low (ECR) |
-| M07 | [CI/CD and release engineering (ECS Fargate)](milestones/M07-cicd.md) | 4 | 7.8 | low–medium |
+| M07 | [CI/CD and release engineering](milestones/M07-cicd.md) | 4 | 7.8 | low–medium |
 | R2 | Revision · Terraform Associate | 1 | 8.1 | |
 | M08 | [Kubernetes fundamentals (local)](milestones/M08-kubernetes-fundamentals.md) | 3 | 8.9 | none |
-| M09 | [Production Kubernetes on EKS (+ ECS→EKS migration)](milestones/M09-eks.md) | 5 | 10.2 | medium, session windows |
+| M09 | [FinanceTracker on Amazon EKS](milestones/M09-eks.md) | 5 | 10.2 | medium, session windows |
 | R3 | Revision · AWS Solutions Architect – Associate | 1 | 10.4 | |
 | M10 | [Observability](milestones/M10-observability.md) | 4 | 11.5 | medium |
 | M11 | [SRE and production operations](milestones/M11-sre-operations.md) | 4 | 12.5 | medium, soak windows |
@@ -76,12 +76,12 @@ Each entry answers five questions. **Purpose:** what capability the phase builds
 
 ### Foundation block (months 1–3)
 
-**M00 — Engineering foundations and the boring workload** · 3 wks
-- **Purpose:** Git as a recovery tool rather than a save button, ADRs, twelve-factor config, and a deliberately boring application.
+**M00 — Engineering foundations and the FinanceTracker audit** · 3 wks
+- **Purpose:** Audit the existing FinanceTracker workload and review configuration, migration, test, and repository practices.
 - **Why here:** everything after this is code in a repository that someone reviews.
-- **Adds:** the `runway` monorepo; `cargo-api` (FastAPI, Postgres, OpenAPI, pytest); `carrier-sim`; `Makefile`; branch protection; ADR-001.
+- **Adds:** evidence for FinanceTracker’s local Compose stack, API, PostgreSQL volume, migrations, isolated tests, and repository controls.
 - **Unlocks:** M01 and M06.
-- **Exit:** `make dev` and `make test` are green, `main` rejects direct pushes, and you can recover lost work from `reflog` without looking it up.
+- **Exit:** Verify the documented FinanceTracker startup, isolated tests, and applicable repository checks. Record observed gaps and owners.
 
 **M01 — Linux and networking** · 5 wks
 - **Purpose:** the diagnostic layer under every cloud incident: processes, signals, systemd, filesystems, cgroups, CIDR, routing, DNS, TLS, and TCP failure modes.
@@ -107,9 +107,9 @@ Each entry answers five questions. **Purpose:** what capability the phase builds
 ### AWS block (months 4–8)
 
 **M04 — AWS core infrastructure, identity-first, by hand** · 5 wks
-- **Purpose:** Organizations, OUs and accounts; IAM Identity Center; IAM policy evaluation; VPC with public/private/data subnets across 3 AZs; EC2 running `cargo-api` under systemd behind an ALB; RDS; S3; Route 53; ACM; budgets.
+- **Purpose:** AWS access and identity, budget controls, VPC and EC2, secret delivery, persistent storage, DNS, and HTTPS for FinanceTracker.
 - **Why here:** you need the mental model before the code. Terraform written by someone who has never clicked the thing is Terraform they cannot debug.
-- **Adds:** a live, hand-built, TLS-fronted `cargo-api` in `workloads-dev`, `manual-build-log.md`, ADR-003 and ADR-004.
+- **Adds:** FinanceTracker’s Compose deployment on one EC2 instance, with HTTPS and documented backup and restore evidence.
 - **Unlocks:** M05.
 - **Exit:** you can diagnose an AccessDenied (S04) from the policy evaluation chain, and a timeout (S02) from security groups and routes, without being told what you broke.
 
@@ -122,15 +122,15 @@ Each entry answers five questions. **Purpose:** what capability the phase builds
 
 **M06 — Docker, images and the supply chain** · 3 wks
 - **Purpose:** namespaces, cgroups, layers, multi-stage builds, non-root, PID 1 signals, digests, scanning, SBOM and signing.
-- **Why here:** you have run `cargo-api` under systemd, so you know what the container is replacing. It only depends on M00, so it can move earlier if cloud spend has to pause.
+- **Why here:** release automation needs a verified deployable image. Build on FinanceTracker’s existing Dockerfiles and production Compose configuration.
 - **Adds:** hardened Dockerfiles, images in ECR by digest, Trivy/Syft/cosign in the `Makefile`, ADR-006.
 - **Unlocks:** M07 and M08.
 - **Exit:** you can state your image's size, user, CVE count and triage decision, and diagnose S08 and S09 from exit codes and logs.
 
-**M07 — CI/CD and release engineering (ECS Fargate target)** · 4 wks
+**M07 — CI/CD and release engineering** · 4 wks
 - **Purpose:** build once and promote by digest, the automated test pyramid, OIDC to AWS, environments and approvals, rolling versus blue-green, measured rollback, expand-contract migrations, plan-on-PR / apply-on-merge, and the first change records.
 - **Why here:** it needs an artefact (M06) and code-defined infrastructure (M05).
-- **Adds:** reusable workflows `build-sign-push`, `deploy`, `tf-plan-apply`, `drift-detect`, `change-record`; `cargo-api` on ECS Fargate in dev and prod; ADR-007.
+- **Adds:** reusable build, deployment, infrastructure, and change workflows. Verify FinanceTracker image promotion and rollback on the chosen target.
 - **Unlocks:** M09 and every later delivery.
 - **Exit:** a measured rollback time is in the README, and the pipeline can no longer report green while users get 5xx (S10).
 
@@ -144,7 +144,7 @@ Each entry answers five questions. **Purpose:** what capability the phase builds
 - **Exit:** you can cause and diagnose all of S12 in under five minutes each, from `kubectl` alone.
 
 **M09 — Production Kubernetes on EKS** · 5 wks
-- **Purpose:** VPC CNI and IP planning, managed node groups plus Karpenter, Pod Identity and IRSA, the AWS Load Balancer Controller, Gateway API, External Secrets, PDBs, HPA, upgrades, and a zero-downtime ECS→EKS migration.
+- **Purpose:** VPC CNI and IP planning, node provisioning, workload identity, ingress, secrets, scaling, upgrades, and the approved FinanceTracker migration to EKS.
 - **Why here:** it needs cloud networking (M04), IaC (M05), pipelines (M07) and Kubernetes concepts (M08).
 - **Adds:** `aws-eks` module, cluster add-ons, all workloads on EKS, ECS decommissioned, ADR-008 to ADR-011, the EOL register started.
 - **Unlocks:** M10, M13 and M14.
@@ -206,9 +206,9 @@ Each entry answers five questions. **Purpose:** what capability the phase builds
 **M17 — Platform engineering: patterns, modules, golden paths** · 4 wks · **never cut**
 - **Purpose:** platform as a product, module design as API design, the `workload.yaml` contract, reusable workflows, standard telemetry and SLOs, versioning and consumer migration.
 - **Why here:** you can only standardise what you have already built, operated, secured and costed.
-- **Adds:** the golden-path template repository, the `workload` module, `hello-svc` onboarded to *both* clouds, ADR-021.
+- **Adds:** a versioned workload contract, the reusable `workload` module, and an onboarding run for an existing FinanceTracker component.
 - **Unlocks:** M18 and M19.
-- **Exit:** `hello-svc` onboarded cross-repo to AWS and Azure without touching platform code, with the elapsed time measured.
+- **Exit:** FinanceTracker onboarding works across repositories without platform code changes. Record the target and elapsed time.
 
 **M18 — Internal developer platform and self-service** · 4 wks
 - **Purpose:** service catalogue, data catalogue, and the portal (React SPA on S3+CloudFront, Node/TypeScript BFF on AKS). Request forms that **open PRs**. Account vending, showback, and the change calendar.

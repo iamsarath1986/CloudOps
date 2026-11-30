@@ -2,7 +2,17 @@
 
 *Phase 18 · ~4 weeks · Months ~19–20 · Prerequisites: [M17](M17-golden-paths.md) (golden path and contract), [M13](M13-azure-core.md) (Entra ID), [M16](M16-finops.md) (cost data) · Unlocks: [M19](M19-ai-infrastructure.md) (AI quota becomes a self-service request)*
 
+## FinanceTracker tasks
+
+- [ ] Create service and data catalogues for the agreed platform scope. Verify entries contain owners, dependencies, and the required data classification and retention fields.
+- [ ] Implement a self-service entry point for an agreed request that creates a reviewable change and lets the requester see its status.
+- [ ] Verify authorization, approval, and audit history for the request flow using permitted and unauthorized test identities.
+- [ ] Verify the request reaches the golden path and completes end to end. Record elapsed time and compare it with the manual workflow.
+- [ ] Document ownership, request support, and how catalogue completeness is checked.
+
 ## Why this phase exists
+
+- [ ] **Optional section review.** Identify the FinanceTracker goal this phase supports.
 
 The JD asks for experience building *"internal developer tools, self-service portals"*. It also asks for *"strong full-stack development experience, ideally using technologies such as Python, TypeScript/JavaScript, APIs, React, Node.js"*, and for designing *"REST APIs, backend services, integrations, web-based applications"*. It wants you to *"publish and maintain high-quality documentation and a data catalogue for the technology area"*.
 
@@ -11,6 +21,8 @@ This is the one place in the roadmap where full-stack web development is genuine
 The portal is the safest scope reduction in the roadmap if you fall behind (see [§22](../22-timeline.md)). The **catalogue** and **PR-based provisioning** must stay. The UI can shrink.
 
 ## Concepts to learn
+
+- [ ] **Optional section review.** Connect the concepts needed for this phase to a FinanceTracker task.
 
 **What an internal developer platform (IDP) is.** An IDP is the sum of:
 - the golden paths
@@ -47,7 +59,7 @@ Governance uses it for access reviews, DR tiering and deletion requests.
 - **Authorisation code + PKCE** is the flow for the SPA's user sign-in.
 - The BFF calls the GitHub API and the Argo CD, Prometheus and cost endpoints using **its own workload identity**, with read-only roles.
 - The token belongs to the user when it acts as the user, and to the BFF only when it reads.
-- Access control applies at the API layer as well as the UI layer. The same OpenAPI discipline as `cargo-api` applies.
+- Access control applies at the API and UI layers. Use the same explicit contracts and validation practices as the FinanceTracker API.
 
 **Full-stack for platform tools.**
 - **React:** routing, data fetching, forms with JSON-Schema validation (reusing the `workload.yaml` schema from M17 so the UI and CI validate identically), and accessibility basics.
@@ -69,6 +81,8 @@ The CDN is justified here, and you must be able to say why the BFF is *not* behi
 
 ## Architecture decisions in this phase
 
+- [ ] **Optional section review.** Review the options and trade-offs that apply to FinanceTracker’s architecture.
+
 **ADR-022 — Developer portal: custom thin portal vs Backstage; PR-based provisioning**
 
 | | |
@@ -80,6 +94,8 @@ The CDN is justified here, and you must be able to say why the BFF is *not* behi
 
 ## Hands-on labs
 
+- [ ] **Optional section review.** Review the lab outcomes and identify any checks that could support the FinanceTracker work.
+
 1. **Catalogue from reality.** Write a script that lists every namespace, Argo CD Application and Terraform root across both clouds, then diffs that against `catalog/`. Fix the gaps. *Proves: a catalogue is a governed dataset, not a wiki.*
 2. **Data catalogue audit.** For each datastore (RDS, S3 buckets, Blob containers, Redis, Loki, Tempo, AMP), write an entry. You will find at least one whose retention or backup nobody decided. *Proves: data governance begins with an inventory.*
 3. **PKCE by hand.** Walk through an authorisation-code-with-PKCE sign-in against Entra ID with curl and a browser, decode the ID token and the access token, and explain every claim. *Proves: you understand SSO rather than configuring it by rote.*
@@ -88,6 +104,8 @@ The CDN is justified here, and you must be able to say why the BFF is *not* behi
 6. **Backstage spike (timeboxed to 4 hours).** Run Backstage locally against your `catalog/`. Record what worked without changes and what you would have to build. Feed the results into ADR-022. *Proves: your decision rests on evidence.*
 
 ## Project implementation
+
+- [ ] **Optional section review.** Compare the proposed implementation with the FinanceTracker components in scope.
 
 **`workloads/runway-portal/`**: SPA on S3 + CloudFront; BFF on AKS, onboarded through **your own golden path**, with `target: azure`. Entra ID SSO. Entra groups map to portal roles: `platform-admins`, `service-owners`, `readers`.
 
@@ -125,6 +143,8 @@ The CDN is justified here, and you must be able to say why the BFF is *not* behi
 
 ## Engineering problems to hit deliberately
 
+- [ ] **Optional section review.** Review the listed failure symptoms and the signals that could distinguish their causes.
+
 | Problem | How to cause it | What you should learn |
 |---|---|---|
 | Catalogue drift | Deploy a service by hand without catalogue entry | Catalogues rot unless validated against reality in CI |
@@ -136,23 +156,29 @@ The CDN is justified here, and you must be able to say why the BFF is *not* behi
 
 ## Troubleshooting exercises
 
+- [ ] **Optional section review.** Walk through the diagnostic steps for a relevant example using the evidence described.
+
 1. **"The portal says my service is healthy, but it isn't."** The portal shows Argo CD `Healthy` while users get 5xx. Investigate: Argo CD health only reflects Kubernetes resource status. The SLO view is what shows user pain. Fix the portal so SLO status leads, and write down what "healthy" means on your platform.
 2. **"My onboarding request has been stuck for two days."** The PR is waiting on a check that never ran because the GitHub App lost a permission after a secret rotation. Diagnose from the portal's request status and the audit log. Permanent fix: an alert for "requests pending more than 4h", plus a runbook.
 3. **"A sandbox account is costing $40 a day."** An expired sandbox wasn't reclaimed. Tie this to M16's `idle-detector`, add a TTL enforcement job, and treat it as S29 with a known cause.
 4. **"Portal is down."** The BFF can't reach Key Vault after a network change (S24 pattern). The on-call engineer should find it from the portal's own dashboards, which are generated by the golden path. If that isn't true, the portal isn't really on the golden path.
 
-## Deliverables
+## Runway deliverables
 
-- [ ] `docs/adr/ADR-022-developer-portal.md` including the Backstage spike findings
-- [ ] `workloads/runway-portal/` (SPA + BFF, OpenAPI, unit/contract/Playwright tests), onboarded via the golden path
-- [ ] `catalog/` complete for every component; `catalog/data/` complete for every datastore; CI catalogue checks
-- [ ] Self-service flows: new service, new environment, sandbox account (with budget + TTL), AI quota stub
-- [ ] `platform/modules/aws-account` (account vending) used by the sandbox flow
-- [ ] `docs/platform/portal.md`, `docs/platform/self-service-model.md`, `docs/platform/data-catalogue.md`
-- [ ] `docs/platform/metrics.md` updated: portal vs CLI time-to-first-deploy, request lead time
-- [ ] One incident record from the troubleshooting set
+- [ ] **Optional section review.** Identify which example artifacts are useful references for the FinanceTracker deliverables.
 
-## Completion criteria
+- `docs/adr/ADR-022-developer-portal.md` including the Backstage spike findings
+- `workloads/runway-portal/` (SPA + BFF, OpenAPI, unit/contract/Playwright tests), onboarded via the golden path
+- `catalog/` complete for every component; `catalog/data/` complete for every datastore; CI catalogue checks
+- Self-service flows: new service, new environment, sandbox account (with budget + TTL), AI quota stub
+- `platform/modules/aws-account` (account vending) used by the sandbox flow
+- `docs/platform/portal.md`, `docs/platform/self-service-model.md`, `docs/platform/data-catalogue.md`
+- `docs/platform/metrics.md` updated: portal vs CLI time-to-first-deploy, request lead time
+- One incident record from the troubleshooting set
+
+## Runway completion criteria
+
+- [ ] **Optional section review.** Compare the example criteria with the verification evidence required for the FinanceTracker tasks.
 
 - Someone unfamiliar with Runway requests a new service **through the portal** and reaches production without messaging you. Record their elapsed time next to the CLI number from M17.
 - **100%** of deployed workloads have catalogue entries with owners, and **100%** of datastores have data catalogue entries with classification, retention and RPO. CI fails otherwise.
@@ -162,12 +188,16 @@ The CDN is justified here, and you must be able to say why the BFF is *not* behi
 
 ## Mentor checkpoints
 
+- [ ] **Optional section review.** Review the prompts and capture any questions relevant to the current work.
+
 - **Before building:** bring wireframes of three screens plus the BFF's OpenAPI spec, and a table of which identity each call uses and why.
 - **Mid-phase:** bring the catalogue diff (Lab 1) and the data catalogue gaps you found. I will ask who owns each gap.
 - **Review questions:** "If the platform team disappears for a week, what still works?" "Which requests should auto-approve, and on what evidence?" "Why not Backstage?" Answer with your spike data, not preference.
 - **The failure I will inject after you think you are done:** something that makes the portal show something reassuring and wrong. The category is a view that trusts a proxy signal.
 
 ## Resources
+
+- [ ] **Optional section review.** Consult a listed resource for a concept or task in this milestone.
 
 - **Backstage docs:** "Software Catalog → Descriptor Format" (entity kinds, `spec.owner`, relations) and the "Software Templates" overview. Read these even though you are not adopting Backstage.
 - **Microsoft identity platform docs:** "OAuth 2.0 authorization code flow" (with PKCE) and "Microsoft identity platform and the On-Behalf-Of flow". Read the second to understand what you chose not to do.
@@ -176,6 +206,8 @@ The CDN is justified here, and you must be able to say why the BFF is *not* behi
 - ***Platform Engineering* (Fournier & Nowland):** chapters on user research for internal platforms and on measuring platform success.
 
 ## Estimate vs actual
+
+- [ ] **Optional section review.** Review the estimate and compare it with measured effort or cost when available.
 
 | | Planned | Actual | Variance note |
 |---|---|---|---|

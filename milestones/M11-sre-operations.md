@@ -6,7 +6,17 @@
 
 ---
 
+## FinanceTracker tasks
+
+- [ ] Define and measure FinanceTracker’s user-facing service level indicators, objectives, and error budgets from real telemetry.
+- [ ] Configure and verify burn-rate alert routing, severity levels, escalation, and the event-to-ticket workflow.
+- [ ] Publish incident, problem, and change procedures with owners and runbook links. Verify the workflow using an actual event or an ordinary operational change.
+- [ ] Add a deployment check that uses the error budget and records approval and release evidence. Verify its decision logic and a release outcome.
+- [ ] Complete an operational review from observed service data, with actions, owners, and due dates for any findings.
+
 ## Why this phase exists
+
+- [ ] **Optional section review.** Identify the FinanceTracker goal this phase supports.
 
 Read the JD's operational lines together:
 
@@ -19,6 +29,8 @@ Read the JD's operational lines together:
 That covers five ITIL practices (incident, problem, change, service level and event management), plus SRE's measurement discipline. It sits here because you now have telemetry (M10) to detect with, and a real system (M09) to break. It sits before capacity and DR (M12), because those drills need the incident machinery to already exist.
 
 ## Concepts to learn
+
+- [ ] **Optional section review.** Connect the concepts needed for this phase to a FinanceTracker task.
 
 **Service levels**
 - **SLI** (a measured ratio of good events to all events), **SLO** (a target over a window), **SLA** (a contract with consequences; usually looser than the SLO). Measurement windows: rolling 28/30 days versus calendar.
@@ -45,6 +57,8 @@ That covers five ITIL practices (incident, problem, change, service level and ev
 
 ## Architecture decisions in this phase
 
+- [ ] **Optional section review.** Review the options and trade-offs that apply to FinanceTracker’s architecture.
+
 **ADR-013 SLOs, alert tiers (L1/L2), event management and the change process.**
 
 | | |
@@ -56,7 +70,9 @@ That covers five ITIL practices (incident, problem, change, service level and ev
 
 ## Hands-on labs
 
-1. **Write the SLOs before the drills.** `cargo-api` availability 99.5% over 28 days (non-5xx at the ALB), latency 95% of `GET /shipments/*` < 300 ms, and eta-worker freshness 99% of jobs < 2 min. Justify each target from M10 data, not from ambition.
+- [ ] **Optional section review.** Review the lab outcomes and identify any checks that could support the FinanceTracker work.
+
+1. **Derive SLOs from telemetry.** Choose FinanceTracker availability and latency objectives using user journeys such as loading the dashboard or listing transactions. Measure them at the deployed edge over a documented window.
 2. **Burn-rate maths.** For 99.5% over 28 days, compute the burn rate that exhausts 2% of the budget in 1 hour. Implement the multi-window rules. Inject 3% errors and check which alert fires and when. Inject 0.6% errors and check that the slow-burn ticket fires and the pager does not.
 3. **Severity matrix and escalation.** Write them before the first drill (reuse and adapt the Sev1–Sev4 table in [§10](../10-failure-and-troubleshooting.md)). Include L1/L2 routing and response targets per tier.
 4. **Classify your alerts L1/L2.** For every alert from M10, decide whether a non-engineer can resolve it with a runbook. If yes, write the L1 runbook to that standard (numbered steps, expected output, and an escalation condition). If you cannot write it, it is L2.
@@ -66,6 +82,8 @@ That covers five ITIL practices (incident, problem, change, service level and ev
 8. **Problem from incidents.** Take three of your incident records that share a cause and write one PRB that explains them.
 
 ## Project implementation
+
+- [ ] **Optional section review.** Compare the proposed implementation with the FinanceTracker components in scope.
 
 - `platform/observability/slo/`: SLO definitions as code (Sloth/Pyrra-style or hand-written recording rules), with burn-rate alerts replacing M10's simple thresholds for user-facing services.
 - Alertmanager config as code: routes by `severity` and `tier`. L1 goes to the "service desk" channel with the runbook inline. L2 goes to the engineering pager (ntfy/Slack free tier or email). Inhibition rules (node down inhibits pod alerts on that node). Silences only with an expiry and a reason.
@@ -77,6 +95,8 @@ That covers five ITIL practices (incident, problem, change, service level and ev
 
 ## Engineering problems to hit deliberately
 
+- [ ] **Optional section review.** Review the listed failure symptoms and the signals that could distinguish their causes.
+
 | Problem | How to cause it | What you should learn |
 |---|---|---|
 | Alert storm | Node failure fires 40 pod alerts | Inhibition and grouping. Page on symptoms once |
@@ -87,27 +107,33 @@ That covers five ITIL practices (incident, problem, change, service level and ev
 
 ## Troubleshooting exercises
 
+- [ ] **Optional section review.** Walk through the diagnostic steps for a relevant example using the evidence described.
+
 Each one must produce a full record (Detection → Investigation → Mitigation → Root Cause → Permanent Fix → Prevention) created by `ems-bridge`, with the timeline filled in live.
 
 - **S18, "Intermittent 500s under load".** The SQLAlchemy pool is 5 and RDS `max_connections` is small. k6 at moderate load. The trap is scaling pods, which *adds* connections and makes it worse. Permanent fix direction: pool sizing maths, and RDS Proxy or PgBouncer as an option (ADR note).
-- **S20, "Whole system degrades after one dependency blips".** carrier-sim fails for 30 s. Naive retries in cargo-api and the worker amplify the load 9×, and recovery takes minutes after carrier-sim is healthy again. Permanent fix: timeouts, retries with jittered backoff and a retry budget, and a circuit breaker (*Release It!* stability patterns).
+- **S20, “The API degrades after transient dependency errors.”** Check whether monitoring clients or application retries increase load on a recovering dependency. Verify retry limits with a bounded test.
 - **S35, "Release caused an outage; rollback needed at 2 a.m."** A normal change passes the gates and then breaks a rarely used route. Declare, roll back (measured), and raise an **emergency change** for the hot-fix. Write the **PIR**: why the gates did not catch it, and what gate you add.
 - **S16 revisited** as a game-day surprise, now with burn-rate detection. Compare detection time with M10.
 - **Problem record:** combine S16, S20 and one of your M09 incidents into **PRB-001 "Dependency calls have no deadline"**. The permanent fix, a standard resilient HTTP client with timeouts, retry budget and breaker, is earmarked for the golden path in M17. **This is where operations feeds platform engineering.**
 
-## Deliverables
+## Runway deliverables
 
-- [ ] SLOs as code with burn-rate alerts for `cargo-api` and `eta-worker`
-- [ ] Alertmanager routing (L1/L2 × severity), inhibition, silence policy
-- [ ] `workloads/ems-bridge/` with its own SLO and runbook
-- [ ] Automated change records + error-budget gate in the deploy workflow
-- [ ] Severity matrix, escalation, error budget policy, change policy
-- [ ] At least **eight incident records**, **two problem records** (PRB-001 plus one more), **one PIR**
-- [ ] `inject-fault.sh` with ten or more modes
-- [ ] First monthly operational review
-- [ ] ADR-013
+- [ ] **Optional section review.** Identify which example artifacts are useful references for the FinanceTracker deliverables.
 
-## Completion criteria
+- FinanceTracker availability and latency SLOs as code, with burn-rate alerts and runbook links
+- Alertmanager routing (L1/L2 × severity), inhibition, silence policy
+- `workloads/ems-bridge/` with its own SLO and runbook
+- Automated change records + error-budget gate in the deploy workflow
+- Severity matrix, escalation, error budget policy, change policy
+- At least **eight incident records**, **two problem records** (PRB-001 plus one more), **one PIR**
+- `inject-fault.sh` with ten or more modes
+- First monthly operational review
+- ADR-013
+
+## Runway completion criteria
+
+- [ ] **Optional section review.** Compare the example criteria with the verification evidence required for the FinanceTracker tasks.
 
 - In a blind game day, the incident record is opened **automatically** within 2 minutes of detection, and you reach mitigation for a Sev2 within your own matrix's target.
 - For each SLO, you show a drill where the fast-burn alert fired and one where only the slow-burn ticket fired, and explain why that is correct.
@@ -118,12 +144,16 @@ Each one must produce a full record (Detection → Investigation → Mitigation 
 
 ## Mentor checkpoints
 
+- [ ] **Optional section review.** Review the prompts and capture any questions relevant to the current work.
+
 - **Before you build:** SLO targets with the data behind them, and your L1/L2 classification. Expect me to push alerts from L1 to L2 where the runbook asks for judgement.
 - **During:** the S18 record. I will read the rejected-hypotheses table first.
 - **Questions I will ask:** Why mitigate before you diagnose? What does your error budget policy let you ship when the budget is gone? What makes a change "standard"? What is the difference between a PIR and a postmortem? What do you hand to L1, and why?
 - **The failure I will inject:** two overlapping incidents, one of which is caused by your own mitigation of the other.
 
 ## Resources
+
+- [ ] **Optional section review.** Consult a listed resource for a concept or task in this milestone.
 
 1. **Google *The Site Reliability Workbook*** (free at sre.google): ch. 2 *Implementing SLOs*, ch. 5 *Alerting on SLOs* (the burn-rate tables), ch. 9 *Incident Response*, ch. 10 *Postmortem Culture*.
 2. **Google *Site Reliability Engineering*:** ch. 3 *Embracing Risk*, ch. 4 *Service Level Objectives*, ch. 5 *Eliminating Toil*, ch. 14 *Managing Incidents*.
@@ -132,6 +162,8 @@ Each one must produce a full record (Detection → Investigation → Mitigation 
 5. **DORA** (dora.dev): the four key metrics definitions.
 
 ## Estimate vs actual
+
+- [ ] **Optional section review.** Review the estimate and compare it with measured effort or cost when available.
 
 | | Hours | Cost |
 |---|---|---|

@@ -2,7 +2,17 @@
 
 *Phase 22 · ~3 weeks (+ final revision week R9) · Months ~23–24 · Prerequisites: everything · Unlocks: the job, and the [production readiness checklist](../25-production-readiness-checklist.md)*
 
+## FinanceTracker tasks
+
+- [ ] Review the whole-platform threat model and verify priority identity, network, supply-chain, and audit controls. Record evidence and owners for open risks.
+- [ ] Verify rotation and recovery procedures for in-scope credentials and services. Record measured timings from approved checks.
+- [ ] Publish the final system architecture and runbooks from the deployed configuration. Verify the key user, deployment, and recovery paths against the documentation.
+- [ ] Complete a production-readiness review with actual availability, capacity, recovery, security, and cost evidence. Resolve all requirements assigned to milestone completion.
+- [ ] Document a capstone design with measurable requirements and trade-offs, then verify a thin slice of its proposed implementation.
+
 ## Why this phase exists
+
+- [ ] **Optional section review.** Identify the FinanceTracker goal this phase supports.
 
 The JD describes a senior engineer who can *"design, develop, and deliver secure, scalable, and reliable public cloud solutions"* and who can *"ensure that the developed architecture/solution meets service-level requirements in terms of expected availability, capacity, continuity, security, performance, and reliability"*. It also expects you to *"develop solution architecture for assigned projects in accordance with established EA standards"*.
 
@@ -12,6 +22,8 @@ This milestone tests those claims three ways:
 3. **Design something new from nothing**, on your own. The capstone is the brief's final capability test: given a fresh requirement, you design the architecture, choose the services, build the network, identity, Terraform and container strategy, and plan Kubernetes, CI/CD, secrets, security, monitoring, logging, alerting, scaling, reliability, backup, DR, cost and operations. Then you defend it.
 
 ## Concepts to learn
+
+- [ ] **Optional section review.** Connect the concepts needed for this phase to a FinanceTracker task.
 
 This phase is mostly *integration*, but four ideas carry it.
 
@@ -45,6 +57,8 @@ This phase is mostly *integration*, but four ideas carry it.
 
 ## Architecture decisions in this phase
 
+- [ ] **Optional section review.** Review the options and trade-offs that apply to FinanceTracker’s architecture.
+
 **ADR-027 — Retrospective: what I would change if I rebuilt Runway**
 
 | | |
@@ -58,6 +72,8 @@ The capstone produces its own ADRs, numbered inside the capstone SDD as `CAP-ADR
 
 ## Hands-on labs
 
+- [ ] **Optional section review.** Review the lab outcomes and identify any checks that could support the FinanceTracker work.
+
 1. **STRIDE, whole system.** Take the final architecture diagram and, for each trust boundary, list the threats, controls, evidence and accepted risks. Expect 40–60 rows. *Proves: you can reason about security as a system.*
 2. **Rotate everything, timed.** Rotate every secret, key, certificate and federated trust in both clouds and on GitHub. Record how long each takes and which ones you forgot. You will forget at least one. *Proves: rotation is a capability, not an intention.*
 3. **Egress lockdown.** Restrict egress from both clusters and the VPCs/VNets to an allow-list (security groups and NACLs, NetworkPolicy, and FQDN rules where affordable). Discover every outbound dependency you didn't know you had. *Proves: you know what your system talks to.*
@@ -66,6 +82,8 @@ The capstone produces its own ADRs, numbered inside the capstone SDD as `CAP-ADR
 6. **Documentation stranger test.** Give three runbooks (DR, incident response and onboarding) to someone else, or to yourself after a week away. Every question they ask marks a defect. *Proves: docs work without you.*
 
 ## Project implementation
+
+- [ ] **Optional section review.** Compare the proposed implementation with the FinanceTracker components in scope.
 
 **Hardening:**
 - Egress allow-lists in place.
@@ -147,6 +165,8 @@ Then **defend it** in a 45-minute mock design review with the mentor, who plays 
 
 ## Engineering problems to hit deliberately
 
+- [ ] **Optional section review.** Review the listed failure symptoms and the signals that could distinguish their causes.
+
 | Problem | How to cause it | What you should learn |
 |---|---|---|
 | Forgotten secret | Rotation lab | Inventory of credentials is itself a control; add it to the data catalogue |
@@ -158,23 +178,29 @@ Then **defend it** in a 45-minute mock design review with the mentor, who plays 
 
 ## Troubleshooting exercises
 
+- [ ] **Optional section review.** Walk through the diagnostic steps for a relevant example using the evidence described.
+
 1. **S27, "A credential was found in a public place."** Assume a GitHub App private key or a federated-trust misconfiguration has leaked. The response has four parts: contain, rotate, assess what was reachable (CloudTrail, Activity Log, audit logs), and prevent. Rotating alone is failing the exercise. Write it up as Detection → Investigation → Mitigation → Root Cause → Permanent Fix → Prevention.
 2. **The final game day.** Four overlapping faults across the whole estate. Deliverables: live timelines, one postmortem covering the day, problem records where causes recur, and change records for every fix.
 3. **"Something is calling home."** An egress-deny log shows an unexpected outbound connection from a pod. Find which workload, which dependency and why, and decide whether it is a supply-chain issue or a missing declaration.
 
-## Deliverables
+## Runway deliverables
 
-- [ ] `docs/adr/ADR-027-retrospective.md`
-- [ ] `docs/security/threat-model.md` (whole system, controls matrix, accepted risks), `docs/security/rotation.md`
-- [ ] Hardening in code: egress allow-lists, PSS restricted default, signed-everything admission, pinned actions/providers, tuned WAF, security detections
-- [ ] `docs/architecture/runway-final.md`, `docs/solution-designs/SDD-000-runway.md` (final)
-- [ ] `docs/operations/prr-*.md` for every service; EOL register current; final operational review
-- [ ] Game-day postmortem + incident/problem/change records; S27 incident record
-- [ ] `docs/solution-designs/SDD-CAP-capstone.md` + its `CAP-ADR`s + the thin-slice implementation + design review notes
-- [ ] `runway/README.md` numbers table refreshed; [§25 checklist](../25-production-readiness-checklist.md) completed honestly
-- [ ] Competency matrix ([§24](../24-competency-matrix.md)) final self-assessment with evidence links
+- [ ] **Optional section review.** Identify which example artifacts are useful references for the FinanceTracker deliverables.
 
-## Completion criteria
+- `docs/adr/ADR-027-retrospective.md`
+- `docs/security/threat-model.md` (whole system, controls matrix, accepted risks), `docs/security/rotation.md`
+- Hardening in code: egress allow-lists, PSS restricted default, signed-everything admission, pinned actions/providers, tuned WAF, security detections
+- `docs/architecture/runway-final.md`, `docs/solution-designs/SDD-000-runway.md` (final)
+- `docs/operations/prr-*.md` for every service; EOL register current; final operational review
+- Game-day postmortem + incident/problem/change records; S27 incident record
+- `docs/solution-designs/SDD-CAP-capstone.md` + its `CAP-ADR`s + the thin-slice implementation + design review notes
+- `runway/README.md` numbers table refreshed; [§25 checklist](../25-production-readiness-checklist.md) completed honestly
+- Competency matrix ([§24](../24-competency-matrix.md)) final self-assessment with evidence links
+
+## Runway completion criteria
+
+- [ ] **Optional section review.** Compare the example criteria with the verification evidence required for the FinanceTracker tasks.
 
 - Every threat in the model is a control with evidence, an accepted risk with a reason, or a gap with an owner. None is blank.
 - Full credential rotation is **measured**, and you can state the time. Nothing was left unrotated in the second run.
@@ -185,12 +211,16 @@ Then **defend it** in a 45-minute mock design review with the mentor, who plays 
 
 ## Mentor checkpoints
 
+- [ ] **Optional section review.** Review the prompts and capture any questions relevant to the current work.
+
 - **Before hardening:** bring the STRIDE table. I will pick three rows and ask you to show me the evidence live.
 - **Capstone:** I give you the requirement without warning. You get one round of clarifying questions, so choose them well. The review is adversarial on purpose. Expect "why not serverless?", "why Kubernetes at all?", "what if the AI provider is down for a day?", "what does this cost at 10× traffic?" and "who gets paged at 3 a.m., and what do they read first?"
 - **Game day:** I play the business stakeholder asking for updates every 20 minutes.
 - **The failure I will inject after you think you are done:** a fault in the one place you have not tested since you built it. The category is a recovery path that decayed.
 
 ## Resources
+
+- [ ] **Optional section review.** Consult a listed resource for a concept or task in this milestone.
 
 - **AWS Well-Architected Framework** (all six pillars) and the **Azure Well-Architected Framework** (the five pillars plus the assessment tool). Run both reviews against Runway, and record the high-risk findings.
 - ***Threat Modeling: Designing for Security*** (Shostack): the chapters on STRIDE and on tracking threats to resolution. Alternatively, the relevant chapters of Anderson's *Security Engineering*.
@@ -199,6 +229,8 @@ Then **defend it** in a 45-minute mock design review with the mentor, who plays 
 - **[§25 Production readiness checklist](../25-production-readiness-checklist.md)** and **[A2 Documentation standards](../appendix/A2-documentation-standards.md)**, both from this roadmap.
 
 ## Estimate vs actual
+
+- [ ] **Optional section review.** Review the estimate and compare it with measured effort or cost when available.
 
 | | Planned | Actual | Variance note |
 |---|---|---|---|

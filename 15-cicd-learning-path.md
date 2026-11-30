@@ -42,7 +42,7 @@ flowchart LR
 
 ### Stage 1 — PR checks and branch protection · [M00](milestones/M00-foundations.md)
 **Concepts:** trunk-based development; why long-lived branches create integration pain; protected branches, required checks, CODEOWNERS; semantic versioning; conventional commits (optional, but they make changelogs free).
-**You build:** a workflow running lint, type check and unit tests on every PR to `cargo-api`; branch protection with no direct push to `main`.
+**You build** a workflow for the FinanceTracker repository’s applicable lint, type, and test checks, with verified required checks and merge controls.
 **Checkpoint:** you cannot merge a failing PR, and you can explain why you would not want to.
 
 ### Stage 2 — Build, scan, sign, push · [M06](milestones/M06-containers.md)
@@ -61,9 +61,9 @@ flowchart LR
 **Checkpoint:** a PR that would destroy the database is stopped by a gate, not by your eyes.
 
 ### Stage 5 — Delivery to Kubernetes · [M09](milestones/M09-eks.md)
-**Concepts:** rollout status as the real success signal; `maxSurge`/`maxUnavailable`; readiness gates with the ALB; Helm for third-party charts vs thin Kustomize overlays for your own; manifest validation (kubeconform) and policy tests in CI; zero-downtime migration from ECS to EKS using weighted target groups (ADR-008).
+**Concepts:** rollout status, readiness, surge and availability settings, manifest validation, policy checks, and the approved FinanceTracker cut-over and rollback plan (ADR-008).
 **You build:** `deploy` now supports EKS and fails the job if the rollout does not converge.
-**Checkpoint:** the ECS→EKS cut-over done with traffic flowing and a written change record.
+**Checkpoint.** Verify the FinanceTracker cut-over and rollback in the approved environment and record the change.
 
 ### Stage 6 — Change management and DORA · [M11](milestones/M11-sre-operations.md)
 **Concepts:** the JD's *"Own and manage changes"* in engineering terms (§5 below); change types — standard, normal, emergency; risk scoring; freeze windows; post-implementation review (PIR) for failed changes; the **four DORA metrics** (deployment frequency, lead time for changes, change failure rate, time to restore) plus rework rate; why small, frequent, reversible changes *are* the risk control.
@@ -81,7 +81,7 @@ flowchart LR
 
 ### Stage 9 — Pipelines as a platform product · [M17](milestones/M17-golden-paths.md), [M18](milestones/M18-developer-platform.md)
 **Concepts:** reusable workflows versioned and released like modules; thin caller workflows (6–15 lines); the test *"can I add a mandatory stage without a PR in any workload repo?"*; optional progressive delivery with Argo Rollouts (canary with automated analysis against SLO metrics).
-**You build:** the golden-path template's CI is a single call to your workflows; `hello-svc` deploys to AWS *and* Azure through the same pipeline contract.
+**You build** reusable workflows called from the FinanceTracker repository. Verify an approved component deploys through the same contract to the agreed targets.
 
 ### Stage 10 — CI/CD for AI workloads · [M19](milestones/M19-ai-infrastructure.md), [M20](milestones/M20-ai-agents-mcp.md)
 **Concepts:** prompts and model versions as deployable configuration; eval sets as regression gates; non-deterministic tests (thresholds, not exact matches); cost as a test assertion (tokens per case); the "no write-capable tool registered" test for flightdeck.

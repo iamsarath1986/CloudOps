@@ -4,13 +4,25 @@
 
 ---
 
+## FinanceTracker tasks
+
+- [ ] Map FinanceTracker’s trust boundaries and data flows. Record each material threat, its verified control, or its accepted risk and owner.
+- [ ] Verify least-privilege identities, secret rotation procedures, and intended ingress and egress across the deployed environments.
+- [ ] Apply governance policies at the appropriate cloud, plan, pipeline, and Kubernetes boundaries. Verify permitted and prohibited cases with tests or a safe test environment.
+- [ ] Verify that workload admission enforces required image signatures and that approved releases continue to deploy.
+- [ ] Collect security audit events and findings and verify they reach the intended operational destination with actionable context.
+
 ## Why this phase exists
+
+- [ ] **Optional section review.** Identify the FinanceTracker goal this phase supports.
 
 The JD asks for *"strong knowledge of cloud concepts and best practices, including Security, Governance, Resilience, FinOps"*, and for solutions that *"meet architectural and security standards"* and are *"conforming to corporate standards"*, delivered with *"governed and automated DevOps practices"*. In a platform team, governance is not a document. It is **the set of controls that makes self-service safe**. Policy is the precondition for M17's golden paths, not the opposite of them.
 
 It sits here because you now have both clouds, both clusters, a delivery pipeline and an incident process. Security controls applied earlier would have been retrofitted to an architecture that was still changing. Applied now, they are enforced on a stable estate, and the incident machinery (M11) handles the security drills.
 
 ## Concepts to learn
+
+- [ ] **Optional section review.** Connect the concepts needed for this phase to a FinanceTracker task.
 
 **Threat modelling and defence in depth**
 - **STRIDE** per trust boundary: internet → edge, edge → cluster, pod → pod, pod → cloud API, CI → cloud, cloud → cloud (federation), human → consoles, and the AI tier later. A data flow diagram with trust boundaries is the input.
@@ -43,6 +55,8 @@ It sits here because you now have both clouds, both clusters, a delivery pipelin
 
 ## Architecture decisions in this phase
 
+- [ ] **Optional section review.** Review the options and trade-offs that apply to FinanceTracker’s architecture.
+
 **ADR-019 Policy enforcement points: SCP, Azure Policy, conftest, Kyverno.**
 
 | | |
@@ -54,17 +68,21 @@ It sits here because you now have both clouds, both clusters, a delivery pipelin
 
 ## Hands-on labs
 
+- [ ] **Optional section review.** Review the lab outcomes and identify any checks that could support the FinanceTracker work.
+
 1. **STRIDE the whole system.** Draw the DFD with trust boundaries and enumerate threats per boundary. For each threat: the control that addresses it and its evidence, or **"accepted risk" with the reason**. The accepted-risk entries are the honest ones.
 2. **SCPs.** Apply a region allow-list and a "deny disabling CloudTrail/GuardDuty" SCP to the workloads OU. From a workloads account admin role, try both. Then find a legitimate global service your region deny broke (IAM, Route 53, CloudFront, which are us-east-1 based) and fix it with the proper exemption pattern.
 3. **Azure Policy audit → deny.** Author custom definitions (required tags, deny public IP in landing zones, require private endpoints for Key Vault/Storage, AKS must disable local accounts) as an initiative at the `landing-zones` MG. Run Audit, read the compliance report, fix the findings, then flip to Deny and try to violate.
 4. **conftest on plans.** Rego policies over `terraform show -json`: no `0.0.0.0/0` ingress except on ALB listeners, mandatory tags, no unencrypted storage, no public RDS, and no IAM `*:*`. Unit-test the policies (`opa test`). Violations fail the PR with an actionable message.
 5. **Sign and verify.** cosign-sign images in the `build-sign-push` workflow (keyless via GitHub OIDC) and generate/attach the SBOM. A Kyverno `verifyImages` policy on both clusters: only signed images from ECR/ACR, digest-pinned. Try deploying an unsigned image, then a signed image referenced by tag.
 6. **Vulnerability triage.** Deploy an image with a known critical CVE, get blocked by the pipeline, and apply your triage policy: fix, accept with expiry, or not applicable, recorded in `docs/security/vuln-exceptions.md`.
-7. **Egress lock-down.** Default-deny egress on the `cargo` and `portal` namespaces. Allow only what is needed (FQDN rules on AKS via Cilium, CIDR/SG plus VPC endpoints on EKS). Discover every outbound dependency you did not know you had.
+7. **Egress review.** Map the required FinanceTracker network paths and verify the approved policies on the deployed namespaces, including DNS and database access.
 8. **WAF tuning (timeboxed).** AWS WAF managed rules in Count mode on the ALB during a k6 run with realistic payloads. Find the false positives, tune, then switch to Block. Add a rate-based rule.
 9. **Audit trail.** Answer, from logs alone: "who changed the RDS security group last Tuesday, from which IP, via which role, and was it through the pipeline?" Then do the same for an Azure NSG and for a Kubernetes RoleBinding.
 
 ## Project implementation
+
+- [ ] **Optional section review.** Compare the proposed implementation with the FinanceTracker components in scope.
 
 - `platform/policy/`: `aws-scp/`, `azure-policy/` (definitions, initiatives, assignments, exemptions with expiry), `conftest/` (Rego + tests), `kyverno/` (cluster policies, delivered by Argo CD as a fleet add-on), and **`controls-catalogue.md`**.
 - Organisation CloudTrail → `security` account S3 with Object Lock. GuardDuty (incl. EKS runtime/audit monitoring as budget allows) and Security Hub foundational standard, delegated to `security`. Defender for Cloud CSPM (free) on Azure subscriptions. Findings → EventBridge / Azure Monitor → **ems-bridge** with `tier: L2`, `category: security`.
@@ -74,6 +92,8 @@ It sits here because you now have both clouds, both clusters, a delivery pipelin
 - `docs/security/`: `threat-model.md` (DFD + STRIDE + accepted risks), `controls-catalogue.md`, `vuln-policy.md`, `secret-rotation.md` (every secret, owner, rotation method, last rotated), `incident-response-security.md`.
 
 ## Engineering problems to hit deliberately
+
+- [ ] **Optional section review.** Review the listed failure symptoms and the signals that could distinguish their causes.
 
 | Problem | How to cause it | What you should learn |
 |---|---|---|
@@ -86,6 +106,8 @@ It sits here because you now have both clouds, both clusters, a delivery pipelin
 
 ## Troubleshooting exercises
 
+- [ ] **Optional section review.** Walk through the diagnostic steps for a relevant example using the evidence described.
+
 Full write-up (Detection → Investigation → Mitigation → Root Cause → Permanent Fix → Prevention) for each:
 
 - **S27, "Credential found in a public place".** Planned drill. Assume a long-lived credential (plant a *deactivated-by-design* test access key or Entra client secret in a public gist-like location, or simulate one) is exposed. **Contain** (disable), **rotate/revoke**, **assess exposure** from CloudTrail/Entra sign-in logs (what could it reach, what did it do), **prevent** (why did a long-lived credential exist at all?). The trap is stopping at rotation. Run it as a Sev1 security incident with comms.
@@ -94,26 +116,32 @@ Full write-up (Detection → Investigation → Mitigation → Root Cause → Per
 - **"Users get 403 from the edge, the app never saw the request."** A WAF managed rule false positive after tuning. Diagnose from WAF logs.
 - **Problem record:** "Security controls are validated only at one layer." Map incidents to gaps in the controls catalogue and close the gaps.
 
-## Deliverables
+## Runway deliverables
 
-- [ ] `docs/security/threat-model.md` with DFD, STRIDE per boundary, and accepted risks with reasons
-- [ ] `docs/security/controls-catalogue.md` mapping every control → threat → enforcement point → evidence
-- [ ] `platform/policy/` (SCPs, Azure Policy initiative, conftest + tests, Kyverno) all as code with ≥ 1 week of audit data before enforce
-- [ ] Signed images + SBOMs + Kyverno verification on both clusters
-- [ ] Org CloudTrail (immutable), GuardDuty/Security Hub, Defender CSPM, findings routed to EMS
-- [ ] Egress allow-lists; WAF tuned (window evidence)
-- [ ] ADR-019; incident records S27, S28; one PIR; one PRB
+- [ ] **Optional section review.** Identify which example artifacts are useful references for the FinanceTracker deliverables.
 
-## Completion criteria
+- `docs/security/threat-model.md` with DFD, STRIDE per boundary, and accepted risks with reasons
+- `docs/security/controls-catalogue.md` mapping every control → threat → enforcement point → evidence
+- `platform/policy/` (SCPs, Azure Policy initiative, conftest + tests, Kyverno) all as code with ≥ 1 week of audit data before enforce
+- Signed images + SBOMs + Kyverno verification on both clusters
+- Org CloudTrail (immutable), GuardDuty/Security Hub, Defender CSPM, findings routed to EMS
+- Egress allow-lists; WAF tuned (window evidence)
+- ADR-019; incident records S27, S28; one PIR; one PRB
+
+## Runway completion criteria
+
+- [ ] **Optional section review.** Compare the example criteria with the verification evidence required for the FinanceTracker tasks.
 
 - Your threat model lists ≥ 20 threats, each with a control and evidence or an explicit accepted risk, and you can defend any accepted risk under questioning.
 - An unsigned image, an untagged resource, a public IP in a landing zone and a `0.0.0.0/0` SG are each blocked **at the earliest enforcement point you designed**, and you show where.
 - The S27 drill completes containment in **under 30 minutes** from detection, with an exposure assessment from logs, not guesses.
 - You answer the "who changed X" question for AWS, Azure and Kubernetes from audit logs in under 10 minutes each.
 - Every secret in `secret-rotation.md` has been rotated at least once, with the procedure verified.
-- You explain what an attacker who compromises one pod in `cargo` could and could not reach, citing the specific controls.
+- Explain what an identity within the FinanceTracker namespace can reach and cite the controls and verification evidence.
 
 ## Mentor checkpoints
+
+- [ ] **Optional section review.** Review the prompts and capture any questions relevant to the current work.
 
 - **Before you build:** the DFD with trust boundaries. I will point at a boundary you did not draw.
 - **During:** the controls catalogue. Expect me to pick a control and ask you to *demonstrate* it being enforced.
@@ -122,6 +150,8 @@ Full write-up (Detection → Investigation → Mitigation → Root Cause → Per
 
 ## Resources
 
+- [ ] **Optional section review.** Consult a listed resource for a concept or task in this milestone.
+
 1. ***Threat Modeling: Designing for Security* (Shostack):** Part I (four-question framework, STRIDE). Or ***Security Engineering* (Anderson)**, selectively on access control.
 2. **AWS docs:** *Organizations → SCPs (examples, evaluation)*, *IAM Access Analyzer*, *GuardDuty EKS protection*; **AWS Security Reference Architecture** (Prescriptive Guidance).
 3. **Azure docs:** *Azure Policy → Definition structure, effects, exemptions*; Cloud Adoption Framework *Govern* and the Azure landing zone policy initiatives (read, don't copy blindly).
@@ -129,6 +159,8 @@ Full write-up (Detection → Investigation → Mitigation → Root Cause → Per
 5. **CIS Benchmarks** for EKS and AKS: skim to map your controls and find gaps. Do not treat them as a checklist to chase 100%.
 
 ## Estimate vs actual
+
+- [ ] **Optional section review.** Review the estimate and compare it with measured effort or cost when available.
 
 | | Hours | Cost |
 |---|---|---|

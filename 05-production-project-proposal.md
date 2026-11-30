@@ -11,7 +11,7 @@
 - policy guardrails and a cost model
 - a self-service portal where an engineer requests a service, an environment or a sandbox account and gets a reviewed pull request instead of a ticket
 
-A deliberately boring cargo-tracking application runs on it. A tiny third-party-style service proves that onboarding works on both clouds without touching platform code. Two AI components arrive last. The first is a shared **AI gateway**, the platform's governed, metered, fallback-capable access layer to managed models. The second is **Flightdeck**, a strictly read-only operations agent that queries the platform's telemetry through MCP tools to shorten a human's investigation. Neither can change infrastructure.
+FinanceTracker is the application. The existing Vue frontend, FastAPI backend, and PostgreSQL database start on a single EC2 host with Compose. Later platform topics include developer self-service, a shared AI gateway, and Flightdeck, a strictly read-only operations assistant over MCP.
 
 **The platform is the subject. The application stays boring.**
 
@@ -26,7 +26,7 @@ A deliberately boring cargo-tracking application runs on it. A tiny third-party-
 | "A multi-region, active-active global system" | Unachievable at 10 h/week, expensive, and the JD does not ask for it. Senior engineers are recognised by what they chose not to build. |
 | **Runway** | The platform *is* the product, which matches the team you are applying to ("Platform Engineering team, the backbone of our cloud modernization journey"). Both clouds have a *reason* to exist in it. Operations are structural, not decorative. AI arrives last and is scoped to what the JD asks for. |
 
-**The governing constraint:** `cargo-api` is finished in M00 and then barely extended. If you find yourself adding business features, you have drifted. Every hour spent on application logic is an hour not spent on what you are being hired for.
+**Workload scope.** M00 audits the existing FinanceTracker repository. Application code, Dockerfiles, and application CI stay there. CloudOps holds infrastructure, platform guidance, and progress.
 
 ## 3. The components
 
@@ -53,13 +53,12 @@ Each one exists because it solves a specific engineering problem, and each one i
 
 | Component | Where | The problem it exists to teach |
 |---|---|---|
-| **`cargo-api`**: Python/FastAPI, OpenAPI contract, PostgreSQL (RDS), Redis cache, publishes SQS jobs | EKS | Every operationally interesting property in one boring service: stateful dependency (backup, restore, PITR, connection exhaustion), a read-heavy endpoint (caching, load testing, autoscaling), async work (queues, DLQs, backpressure), and schema migrations (expand–contract, release safety). |
-| **`carrier-sim`**: a fake external carrier API with latency and failure toggles | EKS | A dependency you control, so you can make it slow, flaky or down on demand. Timeouts, retries, circuit breakers, cascading failure. |
-| **`eta-worker`**: SQS consumer that recomputes ETAs | EKS | Queue semantics, visibility timeouts, poison messages, DLQs, scaling on queue depth. |
+| **FinanceTracker frontend** — Vue 3 build served through Caddy in the production Compose configuration | EC2 first | Serves the browser UI and proxies `/api` requests to FastAPI. |
+| **FinanceTracker backend** — FastAPI, SQLAlchemy, Alembic | EC2 first | Provides authenticated account, transaction, recurring entry, budget, and dashboard APIs. |
+| **FinanceTracker PostgreSQL** | Compose volume first | Gives the project real state to back up, restore, and migrate as requirements evolve. |
 | **`runway-portal`**: React SPA on S3 + CloudFront; Node/TypeScript BFF on AKS with Entra ID SSO | Both | The JD's "strong full-stack development" and "self-service portals". The front door to the platform. The BFF holds credentials; the browser never does. |
-| **`hello-svc`**: forty lines, own repository | EKS **and** AKS | A timed proof: onboard a workload you did not write, to *both* clouds, through the golden path, touching no platform code. |
 | **`ai-gateway`** (M19): Python/FastAPI | AKS | The platform's shared, governed LLM access layer. Per-team quotas, token metering and cost attribution, caching, timeouts, a circuit breaker, and routing Azure OpenAI → Amazon Bedrock → non-AI fallback. |
-| **`insights-worker`** (M19): SQS consumer | EKS | Produces structured summaries and classifications of shipment exceptions via `ai-gateway`. It is async because LLM latency and quotas vary. Cross-cloud call with federated identity. |
+| **`insights-worker`** (optional M19 example) | Later approved test environment | Runs approved synthetic insight jobs through `ai-gateway` to demonstrate backpressure, validation, and cost measurement. |
 | **`flightdeck`** (M20): remote MCP server + bounded agent | AKS | Read-only operations assistant. Evidence for the JD's "AI agents" and "MCP integrations" in the most defensible form there is: bounded, audited and measured. |
 | **`finops-collector`** (M16): CronJob | EKS | Normalises AWS and Azure FOCUS cost data and publishes showback. |
 | **Lambda jobs**: `backup-verify`, `idle-detector` | AWS | Scheduled platform jobs where serverless is the correct choice: short, periodic, event-free. No pod needs to exist for them. |
@@ -68,7 +67,7 @@ Each one exists because it solves a specific engineering problem, and each one i
 
 Workloads are not split across clouds for coverage. Each cloud hosts what it is best placed to host in an enterprise like the target employer:
 
-- **AWS / EKS** hosts the transactional system: `cargo-api`, its workers, RDS, SQS and the shared observability stack. It is the less-managed Kubernetes and the more explicit networking model, which is why it comes first.
+- **AWS** is the first deployment target. Start with FinanceTracker Compose on EC2. Introduce managed PostgreSQL, EKS, or other services when the relevant milestone establishes a reason and a verified migration plan.
 - **Azure / AKS** hosts the enterprise-identity-facing and AI tier: the portal BFF (next to Entra ID, the workforce IdP), `ai-gateway` (next to Azure OpenAI over a private endpoint) and `flightdeck`.
 - The two meet in three places, all without a static credential: `insights-worker` → `ai-gateway`, `ai-gateway` → Bedrock (fallback), and AKS → AMP (metrics remote-write). That is the recurring lesson of the architecture: **federated identity across cloud boundaries, never keys** (ADR-017).
 
@@ -77,7 +76,7 @@ Workloads are not split across clouds for coverage. Each cloud hosts what it is 
 | JD requirement (quoted) | Where it is built | Evidence produced |
 |---|---|---|
 | "Proficiency in managing and operating AWS and Azure cloud platforms" | M04–M16, M21, continuously | Two live footprints operated for over a year, two bills explained, incident records on both |
-| "operating large public cloud footprints and onboarding applications using governed and automated DevOps practices" | M04, M13, M15, M17, M18 | Multi-account/subscription landing zones, account vending by PR, `hello-svc` onboarded to both clouds, timed |
+| "operating large public cloud footprints and onboarding applications using governed and automated DevOps practices" | M04, M13, M15, M17, M18 | Verify cloud controls, then measure onboarding of a FinanceTracker component through the golden path. |
 | "Security, Governance, Resilience, FinOps" | M12, M15, M16 | Threat model and controls matrix, policies that blocked real deploys, measured RTO/RPO, a cost anomaly with before/after numbers |
 | "Develop solution architecture for assigned projects in accordance with established EA standards" | M03, M12, M22 | Solution Design Documents to a template, 27 ADRs with rejected options argued properly |
 | "meets service-level requirements in terms of expected availability, capacity, continuity, security, performance, and reliability" | M10–M12 | SLOs with burn-rate alerts, capacity plan with a measured ceiling, DR drills |
@@ -85,9 +84,9 @@ Workloads are not split across clouds for coverage. Each cloud hosts what it is 
 | "incidents are resolved within agreed service levels … Problem Management Process" | M11 onward | 20+ incident records, 5+ problem records linking repeat incidents to one cause |
 | "Own and manage changes within the technology area" | M07, M11, M13 | Change records from PR + deployment, a freeze window, a failed change with a PIR, change failure rate tracked |
 | "documentation and a data catalogue … detailed designs, configuration details, support procedures, operations manuals, and deployment architecture" | Every milestone; M18 | `docs/`, `catalog/`, the data catalogue rendered in the portal |
-| "Manage end-of-life replacement of equipment and/or software" | M09, M14, M21 | EOL register, ingress-nginx replacement, EKS/AKS version upgrades, ECS→EKS migration |
+| "Manage end-of-life replacement of equipment and/or software" | M09, M14, M21 | Track the actual runtime and add-on lifecycle, verify upgrades, and document any approved replacement. |
 | "Guide Project Managers … according to agreed costs and timescales" | Every milestone | `docs/estimates/`: estimate versus actual for hours and cost, per phase |
-| "Strong full-stack development … Python, TypeScript/JavaScript, APIs, React, Node.js" | M00, M18, M19 | `cargo-api`, `runway-portal`, `ai-gateway`: built, deployed and operated by you |
+| "Strong full-stack development … Python, TypeScript/JavaScript, APIs, React, Node.js" | M00, M18, M19 | Deploy and operate FinanceTracker’s FastAPI and Vue services, then apply the same practices to scoped platform tooling. |
 | "REST APIs, Backend services, Integrations, Web-based applications" | M00, M18, M19 | OpenAPI contracts, contract tests, cross-cloud integrations |
 | "Docker, Kubernetes, Amazon EKS, Azure AKS" | M06, M08, M09, M14 | Hardened signed images, two production-style clusters upgraded in place |
 | "Infrastructure as Code … Terraform … Python, Bash, PowerShell" | M02, M05 onward | Versioned modules, tests, drift detection, state recovery; `net-triage.sh`, Python tooling, one PowerShell module |
@@ -106,12 +105,12 @@ The project begins as one service on one VM and grows. Each stage is a working s
 
 | Version | Milestones | ≈Month | What Runway is at this point |
 |---|---|:-:|---|
-| **v0: local** | M00–M03 | 1–3 | `cargo-api` + `carrier-sim` + Postgres under docker-compose. Network plan, first SDD, ADR-001/002. No cloud yet. |
-| **v1: hand-built on AWS** | M04 | 4–5 | Organizations with OUs, IAM Identity Center, a VPC, EC2 running `cargo-api` under systemd behind an ALB, RDS, Route 53, ACM TLS. Budgets. Everything clicked, and everything written down. |
-| **v2: codified and containerised** | M05–M07 | 5–8 | Everything in Terraform with small states, then hardened, signed images, then CI/CD with OIDC deploying to **ECS Fargate** across dev and prod accounts. Build once, promote by digest, measured rollback, change records. |
-| **v3: Kubernetes in production** | M08–M12 | 8–14 | Zero-downtime migration from ECS to **EKS**, with Karpenter, the LB controller, Pod Identity and ESO. Then full observability, SLOs, L1/L2 event management, 20+ worked incidents, a capacity plan and DR drills with measured RTO/RPO. *This is a complete, operable single-cloud platform.* |
+| **v0: local** | M00–M03 | 1–3 | Audit FinanceTracker’s existing Compose setup and document its network paths, automation, and first deployment design. |
+| **v1: hand-built on AWS** | M04 | 4–5 | FinanceTracker Compose on one EC2 instance with DNS, HTTPS, access controls, and verified backups. |
+| **v2: codified and release-ready** | M05–M07 | 5–8 | Terraform, hardened and signed images, and CI/CD for the selected FinanceTracker runtime. Promote by digest, measure rollback, and record changes. |
+| **v3: Kubernetes and operations** | M08–M12 | 8–14 | Deploy FinanceTracker locally on Kubernetes and verify the approved EKS migration and rollback. Measure observability, SLOs, capacity, availability, and recovery. |
 | **v4: multi-cloud** | M13–M16 | 14–18 | Azure landing zone, Entra ID as workforce IdP federated to AWS, AKS, Argo CD delivering to both clusters, cross-cloud workload identity. Security and governance across both clouds. FinOps across both bills. |
-| **v5: a platform with customers** | M17–M18 | 19–20 | Golden path, `workload.yaml`, account vending, portal with catalogues and PR-based self-service. `hello-svc` onboarded to both clouds, timed. |
+| **v5: developer self-service** | M17–M18 | 19–20 | A versioned workload contract, service and data catalogues, and a scoped request flow. Measure FinanceTracker onboarding through the path. |
 | **v6: AI-capable, hybrid, hardened** | M19–M22 | 21–24 | AI gateway with cross-cloud fallback, `insights-worker`, Flightdeck over MCP, a local "datacentre" under Arc and SSM, a threat model, hardening, and the capstone design exercise. |
 
 **If you stop at v3 you still have a coherent, defensible project.** Each later version adds scope without invalidating what came before.
@@ -130,7 +129,7 @@ This is written down so that scope creep has to argue with a document rather tha
 
 ## 7. Repository layout
 
-Start as a monorepo, because it is far easier to show a reviewer (ADR-001). Split `hello-svc` into its own repository and publish `templates/golden-path/` as a template repository in M17, because cross-repository consumption of your workflows and modules is what proves the path is real.
+The existing FinanceTracker repository owns the application, its images, and application CI. The example layout below applies to CloudOps, which owns infrastructure, shared tooling, and operating documentation. M17 can verify that the existing application consumes the shared workflows and modules across repositories.
 
 ```
 runway/
@@ -150,7 +149,7 @@ runway/
 │   ├── loadtest/                   # k6
 │   └── scripts/                    # net-triage.sh, inject-fault.sh, Python tools, one PowerShell module
 ├── .github/workflows/              # reusable workflows + thin callers
-├── workloads/ cargo-api/ carrier-sim/ eta-worker/ insights-worker/ runway-portal/ ai-gateway/ ems-bridge/ finops-collector/
+├── workloads/ runway-portal/ ai-gateway/ ems-bridge/ finops-collector/  # optional later platform tooling
 ├── flightdeck/                     # MCP server (read-only tools), agent, evals
 └── templates/golden-path/          # template repo source (published as its own repo in M17)
 ```

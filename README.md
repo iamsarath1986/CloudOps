@@ -2,11 +2,11 @@
 
 ## Current execution plan — FinanceTracker deployment
 
-Updated: 2026-10-24.
+Updated: 2026-11-30.
 
-We will learn cloud and platform engineering by deploying and operating the existing **FinanceTracker** project at `/Users/sarathts/PycharmProjects/FinanceTracker`. Its existing Docker Compose stack runs locally: Vue frontend, FastAPI backend, and PostgreSQL database. Reuse this application. The current frontend runs the Vite development server, so production readiness still needs work.
+We will learn cloud and platform engineering by deploying and operating the existing **FinanceTracker** project. Its local Compose stack uses Vue/Vite, FastAPI, and PostgreSQL. Its production Compose configuration serves the built Vue frontend through Caddy and proxies `/api` to FastAPI. M00 verifies the local baseline, and M04 verifies the EC2 deployment. [Repository locations and workflow](AGENTS.md)
 
-Work through the milestones one at a time, starting with M01 and an audit of M00 prerequisites already covered by FinanceTracker. Record daily progress in [`progress/current.md`](progress/current.md) and the active milestone log (initially [`progress/M01.md`](progress/M01.md)). [`AGENTS.md`](AGENTS.md) defines the session workflow. Completion requires recorded verification of the criteria adapted to FinanceTracker; having an existing application does not automatically complete M00.
+Start with an audit of FinanceTracker’s prerequisites in M00, then work through the implementation milestones in dependency order. Each [milestone file](milestones/README.md) contains a FinanceTracker task checklist. Check off each task after verification and update [STATUS.md](STATUS.md) with the evidence, counts, and next step. [AGENTS.md](AGENTS.md) defines the session workflow.
 
 This plan takes precedence over the original Runway assignments and mentor rules below:
 
@@ -17,7 +17,7 @@ This plan takes precedence over the original Runway assignments and mentor rules
 5. Introduce networking, identity, Linux administration, DNS, HTTPS, secrets, persistent storage, backups, and logs as the deployment requires them. Add infrastructure as code, CI/CD, observability, and managed services as subsequent project increments. Revisit Kubernetes and multi-cloud when there is a concrete reason to introduce them.
 6. Preserve application data. The original automatic `make down` rule does not apply to the deployed FinanceTracker service; teardown requires an explicit purpose and a data-preservation plan.
 
-The documents below remain the reference curriculum and original Runway proposal. Use their milestone topics and dependencies, with FinanceTracker-specific scope and completion criteria recorded in the progress logs. Their replacement-application assignments, fixed dates, mandatory drills, and mentor checkpoints are not the active work plan.
+The documents below use FinanceTracker as the worked application. Runway is the name of the platform curriculum. Use the `FinanceTracker tasks` checkboxes for required work and the optional section review checkboxes to track which parts of the curriculum you’ve used.
 
 ---
 
@@ -36,7 +36,7 @@ The documents below remain the reference curriculum and original Runway proposal
 3. **Platform as a product.** Self-service portals, internal developer tools and governed onboarding of applications onto a *"large public cloud footprint"*.
 4. **Operations.** Incidents resolved within service levels, problem management, changes you own, L1/L2 monitoring configured in the event management system (EMS), and documentation that includes a data catalogue.
 
-**The project:** *Runway* is an internal platform spanning AWS (EKS) and Azure (AKS). It provides a golden path and a self-service portal, and runs a deliberately boring Python workload plus a shared AI gateway and a strictly read-only AI operations assistant (MCP). No static credentials exist anywhere in it, not even between clouds.
+**The project** starts by deploying FinanceTracker on AWS. Runway describes the later platform topics, including EKS and AKS, a golden path, developer self-service, a shared AI gateway, and a read-only MCP operations assistant. The workload remains FinanceTracker as the deployment evolves.
 
 **The plan:** 23 milestones over **about 24 months** at 8–12 h/week (84 build weeks + 9 revision weeks). **AWS comes first, Azure second.** Around 36 deliberately injected failure scenarios, each worked to a written record. The budget is roughly $50–90/month, kept down by build/destroy discipline.
 

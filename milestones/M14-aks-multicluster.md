@@ -6,13 +6,25 @@
 
 ---
 
+## FinanceTracker tasks
+
+- [ ] Provision an AKS baseline with Terraform and verify networking, workload identity, ingress, and secret delivery.
+- [ ] Deploy the agreed FinanceTracker workload to AKS and verify readiness, dependency access, and the expected user path.
+- [ ] Configure GitOps across the agreed EKS and AKS targets. Verify a Git change reconciles the expected image digest on both and record delivery time.
+- [ ] Verify Git-revert rollback and reconciliation behavior in a safe environment. Record the observed restore time.
+- [ ] Verify cross-cluster telemetry and document the upgrade, add-on management, and recovery procedures.
+
 ## Why this phase exists
+
+- [ ] **Optional section review.** Identify the FinanceTracker goal this phase supports.
 
 The JD names **Azure AKS** next to EKS and asks for *"onboarding applications using governed and automated DevOps practices"* across *"large public cloud footprints"*. A second cluster turns every manual step into a problem: two sets of credentials in CI, two places to drift, two upgrade calendars. That is the forcing function for GitOps and for treating clusters as a **fleet**, which is how platform teams actually work.
 
 It sits after M13, because AKS lives in the VNet, identity and private DNS design you just built. It sits before security and governance (M15) and golden paths (M17), because both need a consistent multi-cluster baseline to enforce and to build on.
 
 ## Concepts to learn
+
+- [ ] **Optional section review.** Connect the concepts needed for this phase to a FinanceTracker task.
 
 **AKS versus EKS: the model differences**
 - **Control plane:** Free versus Standard tier (uptime SLA) versus Premium (long-term support). Private cluster via **API Server VNet Integration** versus private endpoint. Contrast with EKS endpoint access.
@@ -36,6 +48,8 @@ It sits after M13, because AKS lives in the VNet, identity and private DNS desig
 
 ## Architecture decisions in this phase
 
+- [ ] **Optional section review.** Review the options and trade-offs that apply to FinanceTracker’s architecture.
+
 **ADR-018 Push pipelines vs GitOps (Argo CD) for multi-cluster delivery.**
 
 | | |
@@ -49,6 +63,8 @@ Also documented (no new ADR number): **AKS network model = Azure CNI Overlay wit
 
 ## Hands-on labs
 
+- [ ] **Optional section review.** Review the lab outcomes and identify any checks that could support the FinanceTracker work.
+
 1. **AKS from Terraform** (`platform/modules/azure-aks`): private API via VNet integration, Entra-integrated auth with local accounts disabled, Azure CNI Overlay + Cilium, system pool (zonal, on-demand) + spot user pool, OIDC issuer + Workload Identity, maintenance window, auto-upgrade `patch` channel, egress via NAT Gateway. Destroy and rebuild. Time both. *Proves: the second cluster is also cattle.*
 2. **The same failure, a different cloud.** Re-run M08's S12 injection set on AKS. Note what looks different (events, node names, CSI errors) and what is identical. *Proves: Kubernetes knowledge transfers, and cloud glue does not.*
 3. **Workload Identity.** runway-portal's BFF reads a Key Vault secret via ESO + Workload Identity, and ai-gateway (stub) gets an Entra token. Break the ServiceAccount annotation and then the federated credential subject. Compare the errors with M09's IRSA failures. *Proves: symmetric patterns, different error surfaces.*
@@ -61,14 +77,18 @@ Also documented (no new ADR number): **AKS network model = Azure CNI Overlay wit
 
 ## Project implementation
 
+- [ ] **Optional section review.** Compare the proposed implementation with the FinanceTracker components in scope.
+
 - AKS `runway-az-prod` (and a `dev` variant sharing the module) in the spoke VNet. Karpenter-equivalent node auto-provisioning or cluster autoscaler per ADR note. Envoy Gateway + cert-manager. ESO → Key Vault. OTel Collector → AMP/Loki/Tempo. Pod Security Admission `restricted`. Default-deny Cilium NetworkPolicy.
 - `platform/gitops/`: `clusters/{eks-dev,eks-prod,aks-dev,aks-prod}/` (cluster values), `addons/` (versioned catalogue with ApplicationSets), `workloads/` (ApplicationSet per workload, generated per target cluster), AppProjects per team (tenancy boundaries reused in M17).
-- runway-portal BFF deployed on AKS (the SPA stays on S3 + CloudFront). hello-svc placeholders on both clusters.
+- Verify the scoped FinanceTracker deployment in AKS with disposable data. Deploy the portal later if M18 brings it into scope.
 - The `deploy` reusable workflow is rewritten: build → scan → sign → push → **PR to `platform/gitops`** with the new digest (dev auto-merge, prod via environment approval + change record from M11). Push-based `helm upgrade` is retired and recorded in the EOL register.
 - Grafana: a cluster selector on every dashboard. Azure Monitor data source panels for the AKS control plane. SLO rules labelled by cluster/cloud.
 - `docs/runbooks/aks-upgrade.md`, `docs/runbooks/argocd-break-glass.md`, `docs/runbooks/fleet-addon-upgrade.md`.
 
 ## Engineering problems to hit deliberately
+
+- [ ] **Optional section review.** Review the listed failure symptoms and the signals that could distinguish their causes.
 
 | Problem | How to cause it | What you should learn |
 |---|---|---|
@@ -81,22 +101,28 @@ Also documented (no new ADR number): **AKS network model = Azure CNI Overlay wit
 
 ## Troubleshooting exercises
 
+- [ ] **Optional section review.** Walk through the diagnostic steps for a relevant example using the evidence described.
+
 - **S26, "Argo CD shows OutOfSync/Degraded; prod differs from Git".** Three variants injected blind: a manual `kubectl` change (self-heal off in that project), a sync-wave ordering bug (Deployment before its ExternalSecret), and a manifest that renders differently per cluster because of a values typo. Full write-up.
 - **S36, "Cluster upgrade blocked / workloads break after upgrade"**, on AKS. A node pool upgrade stalls on a PDB, and an add-on version incompatible with the new Kubernetes minor. Write it up as a change with PIR.
 - **S25 revisited:** AKS was recreated, its issuer changed, and the Collector's AMP remote-write fails. The detection must be the absence-of-data alert from M10. If it did not fire, that is the finding.
 - **S24 in AKS:** the BFF cannot reach Key Vault after someone added a new private DNS zone link in the wrong VNet. Diagnose it from a debug pod.
 - **"Deploys to AKS are stuck, EKS is fine"**: Argo CD cannot reach the AKS API after authorised IP ranges changed. Mitigation through the break-glass path, and the permanent fix in Terraform.
 
-## Deliverables
+## Runway deliverables
 
-- [ ] `platform/modules/azure-aks` + live roots; AKS private, Entra-integrated, Workload Identity, CNI Overlay + Cilium
-- [ ] Argo CD hub on EKS managing four cluster targets; `platform/gitops/` with add-on catalogue, ApplicationSets, AppProjects
-- [ ] Deploy workflow = PR-to-GitOps with change records; push deploys retired (EOL register)
-- [ ] Cross-cloud observability via federation (no static keys)
-- [ ] ADR-018; runbooks: AKS upgrade, Argo break-glass, fleet add-on upgrade
-- [ ] Incident records S26, S36 (AKS), S25 variant
+- [ ] **Optional section review.** Identify which example artifacts are useful references for the FinanceTracker deliverables.
 
-## Completion criteria
+- `platform/modules/azure-aks` + live roots; AKS private, Entra-integrated, Workload Identity, CNI Overlay + Cilium
+- Argo CD hub on EKS managing four cluster targets; `platform/gitops/` with add-on catalogue, ApplicationSets, AppProjects
+- Deploy workflow = PR-to-GitOps with change records; push deploys retired (EOL register)
+- Cross-cloud observability via federation (no static keys)
+- ADR-018; runbooks: AKS upgrade, Argo break-glass, fleet add-on upgrade
+- Incident records S26, S36 (AKS), S25 variant
+
+## Runway completion criteria
+
+- [ ] **Optional section review.** Compare the example criteria with the verification evidence required for the FinanceTracker tasks.
 
 - A digest change merged to `platform/gitops` reaches **both** clusters' dev with no human action, and prod after approval. The median time from merge to Healthy is measured.
 - A manual change in prod is reverted by self-heal within the reconciliation interval, and a Git-revert rollback is measured and compared with M07's number.
@@ -107,6 +133,8 @@ Also documented (no new ADR number): **AKS network model = Azure CNI Overlay wit
 
 ## Mentor checkpoints
 
+- [ ] **Optional section review.** Review the prompts and capture any questions relevant to the current work.
+
 - **Before you build:** the ADR-018 draft, including what happens when the hub is down. I will ask you to run a deploy with EKS "unavailable".
 - **During:** your `platform/gitops/` layout. Expect questions on how a new cluster or a new team is added, because that answer is M17's foundation.
 - **Questions I will ask:** Push versus pull, and who holds which credentials? What does "Synced" not tell you? Why Overlay here but VPC IPs on EKS? How do you roll back in GitOps without lying to Git?
@@ -114,12 +142,16 @@ Also documented (no new ADR number): **AKS network model = Azure CNI Overlay wit
 
 ## Resources
 
+- [ ] **Optional section review.** Consult a listed resource for a concept or task in this milestone.
+
 1. **AKS docs:** *Concepts → Networking (Azure CNI Overlay, Azure CNI powered by Cilium)*, *Use Microsoft Entra Workload ID with AKS*, *Upgrade options and auto-upgrade*, *Planned maintenance*; **Azure Architecture Center:** *AKS baseline architecture* (read in full).
 2. **Argo CD docs:** *Core concepts*, *Operator manual → Declarative setup, Cluster management*, *User guide → Sync waves and hooks, Auto sync, ApplicationSet*.
 3. ***Production Kubernetes* (Rosso et al.):** ch. *Multitenancy*, *Platform Abstractions*, *Continuous Delivery / GitOps*.
 4. **OpenGitOps principles** (opengitops.dev): the four principles, as the definition to argue from.
 
 ## Estimate vs actual
+
+- [ ] **Optional section review.** Review the estimate and compare it with measured effort or cost when available.
 
 | | Hours | Cost |
 |---|---|---|

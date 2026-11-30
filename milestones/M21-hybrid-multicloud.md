@@ -2,7 +2,17 @@
 
 *Phase 21 · ~3 weeks · Months ~22–23 · Prerequisites: [M13](M13-azure-core.md) (Azure, Entra, cross-cloud identity), [M15](M15-security-governance.md) (policy across clouds), [M04](M04-aws-core.md) (network plan) · Unlocks: [M22](M22-hardening-capstone.md) · Can run before M19 if needed; one of the safest reductions if you fall behind.*
 
+## FinanceTracker tasks
+
+- [ ] Document the approved hybrid requirements, connectivity, controls, and cost boundaries. Validate address allocations and DNS forwarding paths.
+- [ ] Connect an approved hybrid environment to the required cloud networks and verify routing and private DNS from both ends.
+- [ ] Register the hybrid systems with the agreed management services and verify inventory, policy coverage, and monitoring.
+- [ ] Measure latency, throughput, and egress cost for the relevant paths. Record the measurements and operational limits.
+- [ ] Publish and verify connection and recovery runbooks and document the placement and migration decisions.
+
 ## Why this phase exists
+
+- [ ] **Optional section review.** Identify the FinanceTracker goal this phase supports.
 
 The team's mission is to build *"next-generation cloud platforms that unify control across datacentres, networks, public and private cloud environments"*. The same posting describes it as a team that *"drive[s] the evolution of hybrid cloud capabilities"*, and the role includes *"Manage end-of-life replacement of equipment and/or software within the technology area"*.
 
@@ -11,6 +21,8 @@ Runway has run on two clouds since M13, but so far they have only touched throug
 It comes this late because hybrid work combines everything before it: networking from M01 and M04, identity from M13, policy from M15, observability from M10 and the EOL process from M11. Much of the expensive connectivity runs only in timeboxed windows.
 
 ## Concepts to learn
+
+- [ ] **Optional section review.** Connect the concepts needed for this phase to a FinanceTracker task.
 
 **What "unify control" means in practice.** You want one way of governing resources wherever they run:
 - the same identity
@@ -52,6 +64,8 @@ Runway's multi-cloud shape (ADR-015) is by *placement*, not duplication. Be read
 
 ## Architecture decisions in this phase
 
+- [ ] **Optional section review.** Review the options and trade-offs that apply to FinanceTracker’s architecture.
+
 **ADR-026 — Hybrid connectivity and control: VPN, Arc, SSM, hybrid DNS**
 
 | | |
@@ -65,15 +79,19 @@ Also finalise **ADR-015** (workload placement) with a section of real evidence g
 
 ## Hands-on labs
 
+- [ ] **Optional section review.** Review the lab outcomes and identify any checks that could support the FinanceTracker work.
+
 1. **Arc the datacentre.** Onboard the local VM (Arc-enabled server) and k3s (Arc-enabled Kubernetes). Assign the same tag and baseline Azure Policy initiative used for the cloud. Read the compliance report, fix the findings, then disconnect the agent and watch how staleness is reported. *Proves: one policy plane.*
 2. **SSM hybrid activation.** Register the VM as an SSM managed node. Patch it with a Patch Manager baseline and open a Session Manager shell with no SSH port open. *Proves: governed access without inbound ports.*
 3. **Build the VPN (timeboxed day).** Set up AWS↔Azure site-to-site VPN with BGP. Verify the routes you learn in both clouds. Then add the datacentre router. Measure latency and throughput between each pair of sites. *Proves: you understand routing, not just the console wizard.*
 4. **Break routing on purpose.** Advertise an overlapping prefix from the datacentre and watch what BGP and the route tables do. Then withdraw it. *Proves: why ADR-004's CIDR plan mattered.*
 5. **Hybrid DNS.** Resolve an RDS private endpoint name and an Azure private-link name *from the datacentre*, and a `.dc.runway.internal` name from EKS and AKS pods. Trace every forwarding hop with `dig +trace` and the resolver query logs. *Proves: you can debug the most common hybrid failure.*
-6. **GitOps to the edge.** Deploy `hello-svc` to k3s using Flux through Arc's GitOps extension, from the same Git source. Compare this with Argo CD's model in two paragraphs. *Proves: portability layers are real, and so are their limits.*
+6. **GitOps to the edge.** If edge deployment is in scope, use a FinanceTracker component in an isolated environment to compare Flux and Argo CD reconciliation behavior.
 7. **Egress bill check.** Push 5 GB between the clouds over the VPN, then over public HTTPS. Find both in the FOCUS data (M16). *Proves: inter-cloud traffic is a cost decision.*
 
 ## Project implementation
+
+- [ ] **Optional section review.** Compare the proposed implementation with the FinanceTracker components in scope.
 
 - `platform/modules/azure-arc-onboarding`, `platform/modules/aws-ssm-hybrid`, and the datacentre inventory in `catalog/` (the VM and k3s appear in the service catalogue with owners, and in the data catalogue if they hold data).
 - `platform/modules/aws-vpn`, `platform/modules/azure-vpn-gateway` and `platform/modules/hybrid-dns`, all behind a `make hybrid-up` / `make hybrid-down` pair with a hard TTL tag. The idle-detector from M16 alerts if any of them outlive the window.
@@ -86,6 +104,8 @@ Also finalise **ADR-015** (workload placement) with a section of real evidence g
 
 ## Engineering problems to hit deliberately
 
+- [ ] **Optional section review.** Review the listed failure symptoms and the signals that could distinguish their causes.
+
 | Problem | How to cause it | What you should learn |
 |---|---|---|
 | Asymmetric routing | Advertise a route on one side only | Tunnels "up" ≠ traffic flows; check both route tables |
@@ -97,28 +117,36 @@ Also finalise **ADR-015** (workload placement) with a section of real evidence g
 
 ## Troubleshooting exercises
 
+- [ ] **Optional section review.** Walk through the diagnostic steps for a relevant example using the evidence described.
+
 1. **S34, "Datacentre workloads unreachable from the cloud."** EKS pods can't reach a service on the VM. Both tunnels show `UP`. Diagnose layer by layer with `net-triage.sh`, route tables, BGP learned routes and a packet capture on the router VM. Plant one of three causes: a removed propagated route, an MTU black hole, or a broken conditional forwarder. Write it up in full: Detection → Investigation → Mitigation → Root Cause → Permanent Fix → Prevention.
 2. **"Arc says compliant, but the VM is unpatched."** The Arc guest-configuration policy and SSM patch compliance disagree. Find out which is authoritative, why they differ, and fix the gap in ADR-026's authority table.
 3. **"AWS↔Azure calls got slow and expensive."** A change moved `insights-worker` traffic from the federated HTTPS path onto the VPN during a window. Latency and egress both changed. Treat this as a change that was never assessed (ADR-013 process) and write the PIR.
 
-## Deliverables
+## Runway deliverables
 
-- [ ] `docs/adr/ADR-026-hybrid-connectivity-and-control.md`; ADR-015 finalised with evidence
-- [ ] Arc (server + k3s) and SSM hybrid modules; datacentre in the service catalogue and under the same policy
-- [ ] VPN + hybrid DNS modules with `make hybrid-up/down` and TTL enforcement
-- [ ] `docs/architecture/hybrid.md`, `docs/architecture/multi-cloud-rationale.md`
-- [ ] EOL register datacentre entries + 6 Rs migration assessment
-- [ ] Three hybrid runbooks; incident record for S34; measured latency/throughput/egress table
+- [ ] **Optional section review.** Identify which example artifacts are useful references for the FinanceTracker deliverables.
 
-## Completion criteria
+- `docs/adr/ADR-026-hybrid-connectivity-and-control.md`; ADR-015 finalised with evidence
+- Arc (server + k3s) and SSM hybrid modules; datacentre in the service catalogue and under the same policy
+- VPN + hybrid DNS modules with `make hybrid-up/down` and TTL enforcement
+- `docs/architecture/hybrid.md`, `docs/architecture/multi-cloud-rationale.md`
+- EOL register datacentre entries + 6 Rs migration assessment
+- Three hybrid runbooks; incident record for S34; measured latency/throughput/egress table
+
+## Runway completion criteria
+
+- [ ] **Optional section review.** Compare the example criteria with the verification evidence required for the FinanceTracker tasks.
 
 - One Azure Policy initiative reports compliance for cloud and datacentre resources together, and you have fixed at least one finding on the datacentre side.
 - From the datacentre, an RDS private endpoint and an Azure private-link name both resolve and connect. From EKS and AKS, a datacentre name resolves. You can draw every forwarding hop from memory.
 - You diagnosed a planted S34 cause in **under 30 minutes** without being told which of the three it was.
 - A measured table exists for latency, throughput and cost per GB for each site pair and path (VPN compared with public TLS).
-- Given "the business wants active-active across AWS and Azure for cargo-api", you can explain in five minutes why you would or would not, using your own measured numbers and your DR decisions (ADR-014).
+- Explain whether FinanceTracker’s recovery and availability goals justify an active-active deployment, using measured results and the recovery decision from M12.
 
 ## Mentor checkpoints
+
+- [ ] **Optional section review.** Review the prompts and capture any questions relevant to the current work.
 
 - **Before building:** bring the updated CIDR and routing diagram and the DNS forwarding map. I will ask where each name resolves from each site, and what happens to each one when a tunnel drops.
 - **Mid-phase:** bring BGP learned-route output from both clouds and your packet capture from Lab 4.
@@ -130,6 +158,8 @@ Also finalise **ADR-015** (workload placement) with a section of real evidence g
 
 ## Resources
 
+- [ ] **Optional section review.** Consult a listed resource for a concept or task in this milestone.
+
 - **Azure Arc docs:** "Azure Arc-enabled servers overview", "Azure Arc-enabled Kubernetes overview", and "GitOps with Flux v2" on Arc-enabled clusters.
 - **AWS docs:** "AWS Site-to-Site VPN — How it works" (tunnels, BGP), the "Route 53 Resolver" developer guide (inbound and outbound endpoints, forwarding rules), and "Setting up Systems Manager for hybrid and multicloud environments".
 - **Azure docs:** "VPN Gateway: Create a site-to-site connection" and "About BGP with VPN Gateway", plus "Azure DNS Private Resolver overview".
@@ -137,6 +167,8 @@ Also finalise **ADR-015** (workload placement) with a section of real evidence g
 - ***Computer Networking: A Top-Down Approach*** (Kurose & Ross): the routing chapter on BGP. Also revisit the Julia Evans networking zine for MTU and fragmentation.
 
 ## Estimate vs actual
+
+- [ ] **Optional section review.** Review the estimate and compare it with measured effort or cost when available.
 
 | | Planned | Actual | Variance note |
 |---|---|---|---|

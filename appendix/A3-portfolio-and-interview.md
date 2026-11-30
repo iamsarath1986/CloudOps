@@ -22,7 +22,7 @@ Everything in the Runway repository exists to support that sentence. If somethin
 | `platform/gitops/` | Argo CD app-of-apps for both clusters | One Git change reaches both clouds |
 | `platform/observability/` | Dashboards, alert rules and SLOs as code | Every alert has `tier`, `severity` and a runbook link |
 | `.github/workflows/` | Reusable workflows + thin callers | A consumer workflow is about ten lines |
-| `workloads/`, `flightdeck/` | Services with hardened Dockerfiles, OpenAPI contracts, tests | Plus a link to the separate `hello-svc` repo, the cross-repo onboarding proof |
+| FinanceTracker and CloudOps | Application source, verified release workflows, and platform code | Link the evidence from cross-repository FinanceTracker onboarding. |
 | `catalog/` | `catalog-info.yaml` per component; `data/` catalogue entries | The portal renders it; every dataset has an owner, classification and RPO |
 | `docs/runbooks/` | One per alert, plus DR, restore, upgrade, rotation, onboarding | A stranger can follow one at 3 a.m. without asking a question |
 | `docs/incidents/`, `docs/problems/`, `docs/changes/` | 15+ incidents, 5+ RCAs, change records incl. a failed change + PIR | **The differentiator.** Wrong turns kept in. Timelines written during the incident |
@@ -44,7 +44,7 @@ Structure it so the first ninety seconds land on evidence:
 
 | Measure | Value (measured, with date and method) |
 |---|---|
-| Time to onboard a new service (golden path, `hello-svc`) | per cloud |
+| Time to onboard a FinanceTracker component through the golden path | per target tested |
 | Rollback time | seconds |
 | Change failure rate / changes per month | from change records |
 | RTO / RPO | measured in two drills, not a target |

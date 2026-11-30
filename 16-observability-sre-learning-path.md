@@ -39,7 +39,7 @@ Three things to notice:
 - **Logs** for detail, **metrics** for aggregate trend and alerting, **traces** for causality across hops. Know what each is bad at: logs are expensive at volume, metrics lose individual requests, traces are sampled.
 - **OpenTelemetry**: SDK → Collector → backend. Spans, attributes, resource attributes (`service.name`, `deployment.environment`, `cloud.provider`), context propagation (W3C `traceparent`), and propagation *through SQS* — the classic place traces fragment. The Collector as the point where you redact, sample, enrich and route. Choosing the standard protects your instrumentation when the backend changes (ADR-012).
 - **RED** (rate, errors, duration) for request-driven services; **USE** (utilisation, saturation, errors) for resources. Two checklists that cover most dashboards.
-- **Cardinality**: a label per shipment ID creates a time series per shipment and a memorable AMP bill. Rule: labels are bounded enumerations.
+- **Cardinality**: a label per transaction ID creates a time series per record. Use bounded labels such as request route templates and status classes.
 - **Percentiles not averages**; histograms and bucket choice; why p99 is a real customer; why you cannot average percentiles across pods.
 - **Native vs portable**: CloudWatch and Azure Monitor see the cloud control plane and managed services; your OTel stack sees your code. You need both, and you need to know which one survives when the other is down.
 
