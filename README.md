@@ -1,25 +1,20 @@
-# Cloud / Platform / DevOps Roadmap — **Runway**
+# CloudOps — DevOps learning with FinanceTracker
 
 ## Current execution plan — FinanceTracker deployment
 
-Updated: 2026-11-30.
+Updated 2026-12-01 (Asia/Dubai).
 
-We will learn cloud and platform engineering by deploying and operating the existing **FinanceTracker** project. Its local Compose stack uses Vue/Vite, FastAPI, and PostgreSQL. Its production Compose configuration serves the built Vue frontend through Caddy and proxies `/api` to FastAPI. M00 verifies the local baseline, and M04 verifies the EC2 deployment. [Repository locations and workflow](AGENTS.md)
+The active goal is **junior DevOps and cloud operations interview readiness in 26 weeks**. Plan for 12–15 hours a week, with a 14-hour default that includes three hours of independent Python. Week 1 starts on 7 December 2026, and Week 26 ends on 6 June 2027. [Weekly schedule and pass checks](WEEKLY_STUDY_PLAN.md)
 
-Start with an audit of FinanceTracker’s prerequisites in M00, then work through the implementation milestones in dependency order. Each [milestone file](milestones/README.md) contains a FinanceTracker task checklist. Check off each task after verification and update [STATUS.md](STATUS.md) with the evidence, counts, and next step. [AGENTS.md](AGENTS.md) defines the session workflow.
+Use the existing **FinanceTracker** stack for local Compose, an approved single-EC2 AWS deployment, and a separate local kind deployment. Start with Week 0 and the Week 1 Linux and request-path exercises. The verified local baseline is recorded in M00. [Portfolio scope](05-production-project-proposal.md#six-month-portfolio--financetracker) · [Progress and next steps](STATUS.md)
 
-This plan takes precedence over the original Runway assignments and mentor rules below:
+Practice explaining and debugging your own work starting in Week 1. Begin mock interviews in Week 9 and targeted applications around Week 12. Reassess backend or forward-deployed engineering interest at Week 13 while continuing the AWS and DevOps track. [Job preparation](appendix/A3-portfolio-and-interview.md#six-month-job-preparation)
 
-1. Work toward a real deployment in small, concrete steps. Explain each concept when that step needs it, then guide the implementation and explain the result.
-2. Do not assign understanding quizzes, standalone practice exercises, or deliberate failure drills. Check actual deployment behavior through builds, health checks, application use, and logs.
-3. Do not require ADR drafts, design homework, or completion-criteria questions before deployment work. Record useful decisions and operating instructions as the project progresses.
-4. Hosting target: **AWS**, recorded on 2026-10-06. Prepare the existing Compose stack for a first deployment on one EC2 instance. Confirm account access, budget, domain, and whether existing data must be transferred before provisioning. Choose the region and instance size using the budget and application requirements.
-5. Introduce networking, identity, Linux administration, DNS, HTTPS, secrets, persistent storage, backups, and logs as the deployment requires them. Add infrastructure as code, CI/CD, observability, and managed services as subsequent project increments. Revisit Kubernetes and multi-cloud when there is a concrete reason to introduce them.
-6. Preserve application data. The original automatic `make down` rule does not apply to the deployed FinanceTracker service; teardown requires an explicit purpose and a data-preservation plan.
+Use the dated weekly plan to sequence work and the milestone checklists to track its verified technical outcomes. Weekly checks can be a subset of a milestone. Keep FinanceTracker data and the existing stack separate from disposable test environments. Confirm AWS access, budget notifications, region, and DNS/TLS before launching cloud labs. [Milestone checklists](milestones/README.md) · [Working agreement](AGENTS.md)
 
-The documents below use FinanceTracker as the worked application. Runway is the name of the platform curriculum. Use the `FinanceTracker tasks` checkboxes for required work and the optional section review checkboxes to track which parts of the curriculum you’ve used.
+## Runway reference curriculum
 
----
+The material below supports a longer senior platform engineering path. Use it for technical depth as the weekly plan calls for it. Its multi-cloud schedule, home-study routine, certifications, and failure drills are reference material.
 
 *One production-grade, multi-cloud platform, built and operated over roughly two years alongside a full-time job. It closes the gap between where you are and the **Senior Technical Engineer – Public Cloud** role (Group IT, Platform Engineering). More importantly, it closes the gap between you and being able to design, run and troubleshoot real cloud platforms and the AI workloads on them.*
 

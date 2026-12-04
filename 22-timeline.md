@@ -1,5 +1,7 @@
 # Section 22 — The 12–24 Month Timeline
 
+The calendar below is the Runway reference for a longer senior platform track. The current junior DevOps plan runs for 26 weeks at 12–15 hours per week, using one AWS deployment and local Kubernetes. [Active weekly calendar](WEEKLY_STUDY_PLAN.md)
+
 ## 1. The honest answer first
 
 **Getting to strong professional competency against this JD takes about 24 months at 8–12 hours a week.** That's not padding. At 10 hours a week, 24 months is roughly 900 focused hours across 23 phases, two clouds, two Kubernetes platforms, a golden path, a portal and an AI tier. A lot of that time goes on what tutorials skip: breaking things, diagnosing them, and writing it down.
@@ -13,7 +15,7 @@ What you can realistically claim along the way:
 | **C** | **18** (end M16) | "I operate both AWS and Azure, govern them with policy, and control their cost." Close to the JD's platform half |
 | **D** | **24** (end M22) | The senior-target profile: golden paths, self-service portal, AI workload operations, hybrid, and a capstone design passed |
 
-**Be clear about what the roadmap can't give you.** The JD asks for *5+ years in a related IT engineering role*. You have the years; what you don't yet have is **production cloud** years. The roadmap gives you capability plus evidence (records, numbers, reproducible demos), which is what makes a panel willing to accept adjacent experience. It doesn't turn 24 months of lab work into 24 months of paged production ownership, and you shouldn't claim that it does.
+The senior role analyzed here asks for *5+ years in a related IT engineering role*. Use verified project evidence alongside accurate employment history. The active junior plan starts from about one year of professional IT experience.
 
 ---
 

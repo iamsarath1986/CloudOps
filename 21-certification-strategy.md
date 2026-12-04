@@ -1,5 +1,7 @@
 # Section 21 — Certification Strategy
 
+The six-month plan reserves study time for verified skills and applications. Consider a certification if it repeatedly appears in target roles and fits after the core work. The sequence below belongs to the longer Runway curriculum. [Active 26-week plan](WEEKLY_STUDY_PLAN.md)
+
 ## 1. What the JD actually says
 
 > *"Cloud certification in **AWS and/or Azure**, such as: AWS Certified Solutions Architect – Professional · AWS Certified DevOps Engineer – Professional · Microsoft Certified: Azure Solutions Architect Expert · Or equivalent certifications"*

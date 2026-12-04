@@ -112,7 +112,7 @@ Senior Platform Engineer who operates AI workloads        ← month ~24
 AI Platform Engineer / Principal Platform Engineer / Cloud Architect
 ```
 
-**Be honest about tenure.** The JD asks for 5+ years in a related IT engineering role. You have the years; what you lack is cloud-operating evidence. This roadmap builds capability and a record of evidence. It doesn't replace production tenure, and in an interview you should say that plainly rather than blur it. A repository full of real incident records, drills and designs is the strongest honest substitute that exists.
+The senior role asks for 5+ years in a related IT engineering role. The active junior plan starts from about one year of professional IT experience. Present work tenure accurately and attach reproducible project evidence to skills claims. [Current job preparation](appendix/A3-portfolio-and-interview.md#six-month-job-preparation)
 
 ## 6. Where it leads afterwards
 

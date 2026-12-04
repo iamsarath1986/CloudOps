@@ -1,5 +1,7 @@
 # Section 23 — Weekly Study Routine
 
+The 14-hour routine with a rest day and three hours of independent Python is in the active weekly plan. The routine below is for the longer Runway curriculum. [Active routine](WEEKLY_STUDY_PLAN.md#how-to-use-the-plan)
+
 The timeline in [Section 22](22-timeline.md) is made of weeks. This section is what one week looks like: roughly 10 hours, alongside a full-time job, repeated about 90 times. A two-year plan is decided by the routine, not by motivation.
 
 ---

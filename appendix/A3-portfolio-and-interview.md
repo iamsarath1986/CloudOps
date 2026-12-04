@@ -1,5 +1,36 @@
 # Appendix A3 — Portfolio and Interview
 
+## Six-month job preparation
+
+Pursue junior DevOps, cloud support, junior infrastructure, Linux and application support, junior build/release, and technical implementation roles that fit your experience. Use about one year of professional IT experience as the CV baseline. Treat the FinanceTracker work as a personal project and label actual workplace work as such. [Project scope](../05-production-project-proposal.md#six-month-portfolio--financetracker)
+
+| When | Action and proof |
+|---|---|
+| Weeks 1–4 | Save a small sample of current roles and compare recurring skills, experience requirements, and location or work constraints. Pick two primary role titles and one adjacent path. Look for a small real Linux, testing, deployment, automation, or monitoring task you can own at work. |
+| Weeks 5–8 | Draft a one-page CV with your actual responsibilities and a separate FinanceTracker project entry. Start a portfolio index and link only sanitized material you have permission to share. |
+| Weeks 9–11 | Practice a short technical mock each week. Explain a Linux/network symptom, a Python script you wrote, a PR check, and a Docker artifact. Record the gaps in the answers. |
+| Week 12 onward | Apply around Week 12 or earlier where you meet the requirements. Aim for roughly five well-matched roles per week when available. Tailor the top skills and evidence to the posting and reserve time for follow-ups and interviews. |
+| Week 13 | Reassess whether you prefer independent backend work, infrastructure operations, or customer-facing implementation. Use what you wrote and debugged in Python plus early interview feedback. Keep one DevOps/AWS plan for the six-month deadline. |
+| Weeks 16–26 | Review applications and screening feedback every two weeks. If responses are sparse, improve role fit, CV clarity, or referrals. If screens expose a skill gap, schedule one targeted review. Refresh the portfolio after each verified deployment, rollback, restore, or diagnosis. |
+
+### Interview practice
+
+- **Linux and networking:** troubleshoot a service that is running but unreachable. Explain how you find its port, route, DNS result, and logs.
+- **Git, CI/CD, and Docker:** explain how PR checks run, how an image digest identifies the release, how secrets enter the runtime, and what a rollback changes.
+- **AWS and Terraform:** explain security groups, routes, role trust, plan replacements, state, and how you preserved the database while changing infrastructure.
+- **Operations and Kubernetes:** explain a genuine symptom or labeled lab exercise. Use events, logs, and checks to show your reasoning, then distinguish a release rollback from recovering data.
+- **Independent Python:** read a file or API response, handle failures, manipulate a dictionary or list, and add one test while describing your choices.
+
+### CV, portfolio, and application tracker
+
+Keep a one-page, ATS-friendly CV with standard headings for experience, skills, projects, and education. Use truthful dates and familiar terms that match the roles. Each project bullet should identify one change you made, the evidence, and a measured result if available. List FinanceTracker under projects and give the actual environment for each result. Use a GitHub README or a sanitized walkthrough linking to the architecture, setup, Terraform plan, CI run, recorded rollback and restore, and three case reports. [GitHub README guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes)
+
+Keep the application tracker private. Useful columns are `date`, `company`, `role`, `posting URL`, `matching evidence`, `status`, `follow-up date`, and `feedback or next action`. Review the tally and actual screening outcomes every two weeks. Use the above effort as a job-readiness target. Hiring depends on the role and interview process.
+
+## Long-term Runway portfolio reference
+
+The sections below describe evidence for a senior multi-cloud portfolio. Use the six-month guidance above for current applications and CV claims.
+
 ## 1. What the repository must prove
 
 Not *"I can build a cloud system."* Plenty of repositories claim that.

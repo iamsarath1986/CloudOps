@@ -1,6 +1,6 @@
 # Section 8 — Detailed Milestones
 
-**Current execution plan (2026-11-30).** Audit the existing FinanceTracker project in M00, then work through the implementation milestones in dependency order. Use the `FinanceTracker tasks` checklist near the top of each milestone. Check a task only after it passes verification, then update [STATUS.md](../STATUS.md). The examples use the [FinanceTracker execution plan](../README.md#current-execution-plan--financetracker-deployment).
+**Current execution plan (2026-12-01).** Use the [26-week schedule](../WEEKLY_STUDY_PLAN.md) to select and sequence technical work on the existing FinanceTracker project. Use the `FinanceTracker tasks` checklist near the top of each milestone. Check a task only after it passes verification, then update [STATUS.md](../STATUS.md). The broader milestone sequence below provides reference and longer-term labs.
 
 The 23 milestones cover application and platform work. FinanceTracker owns the application and its CI, and CloudOps owns infrastructure, runbooks, and progress. [Phase roadmap](../07-phase-roadmap.md)
 

@@ -4,8 +4,8 @@
 
 ## FinanceTracker tasks
 
-- [ ] Read FinanceTracker’s repository instructions and verify its local Compose startup, service and port mapping, and browser-to-API path.
-- [ ] Verify the API health response, read-only PostgreSQL connectivity, and which volume persists the database.
+- [x] Read FinanceTracker’s repository instructions and verify its local Compose startup, service and port mapping, and browser-to-API path.
+- [x] Verify the API health response, read-only PostgreSQL connectivity, and which volume persists the database.
 - [ ] Run the existing tests and apply migrations against a disposable database. Record how the test environment is isolated from live data.
 - [ ] Verify the repository’s CI checks and applicable merge controls. Record the observed settings and a workflow result.
 - [ ] Record production-baseline gaps, their owning repositories, and the milestones where they will be addressed.

@@ -1,30 +1,31 @@
 # Working agreement — CloudOps and FinanceTracker
 
-Updated: 2026-11-30.
+Updated 2026-12-01.
 
 ## Project and sources
 
 - This repository contains the cloud/platform curriculum, operating documentation, platform tooling, and progress records.
 - Use the existing FinanceTracker application as the workload throughout the roadmap and in worked examples. The checkout is at `/home/user/PycharmProjects/FinanceTracker` in this workspace and `/Users/sarathts/PycharmProjects/FinanceTracker` on the original Mac.
 - Read FinanceTracker's own `AGENTS.md` before working there; read its `PROJECT_PLAN.md` before structural application changes. Keep application code, Dockerfiles, and application CI in that repository. Keep curriculum progress here; document the owning repository for each deliverable.
-- Start each session by reading [STATUS.md](STATUS.md), the active or next milestone file in `milestones/`, and relevant root supporting documents.
-- The user's current instructions take precedence. The current execution plan at the top of `README.md` governs adaptations; the original Runway sections below it are reference material.
+- Start each session by reading [STATUS.md](STATUS.md), the current entry in [WEEKLY_STUDY_PLAN.md](WEEKLY_STUDY_PLAN.md), and the relevant milestone files and supporting documents.
+- The user's current instructions take precedence. The 26-week schedule governs the order of study. The longer Runway plan provides reference material.
 
 ## Milestone workflow
 
-1. Use M00 to audit the existing application. Work through M01–M22 in dependency order, with one active implementation milestone at a time.
-2. Use the `FinanceTracker tasks` section in each milestone as its required checklist. When the milestone starts, confirm the scope, dependencies, and concrete verification criteria against the deployed or planned environment. Record agreed scope changes and their reasons in the milestone file. Check an optional section review after using or reviewing the supporting material.
-3. Explain the concept needed for the next concrete step in plain language, implement or guide that step, and verify real behavior. Use builds, health checks, application use, logs, and focused tests as evidence.
-4. Retain the practical approach already established in `README.md`: no mandatory quizzes, standalone homework, or deliberate failure drills. Do not fabricate incidents to satisfy a template. Record real findings as findings; reserve incident reports for actual incidents or explicitly requested isolated drills.
+1. Use M00 to audit the existing application. Sequence scoped work by the weekly plan and satisfy technical dependencies before implementation. A week may verify part of several milestones, and a milestone can stay open beyond the six-month plan.
+2. Use the `FinanceTracker tasks` section in each milestone for its acceptance criteria. Record agreed scope changes and their reasons in the milestone file. Check an optional section review after using or reviewing the supporting material.
+3. Explain the required concept in plain language. For learning exercises, let the learner attempt the task first and offer hints or review. Verify work through builds, health checks, application use, logs, and focused tests. Keep the weekly independent Python practice and explanation check visible in the evidence.
+4. Use actual observations and the bounded exercises scheduled in disposable lab environments. Label each case as an observed finding or controlled exercise. Preserve the live FinanceTracker stack and data during all practice.
 5. Adapt example services and deployment units to FinanceTracker. For example, its existing `/health` is a liveness starting point, not proof of database readiness. A Compose deployment does not need an unused bare-Uvicorn systemd unit; document any replacement and verify it on the eventual target.
 6. New tasks start as `- [ ]`. Mark a task `- [x]` only after its requirements are fulfilled and verified. A blocked or unverified task stays unchecked. Record a reason and follow-up destination for any agreed change that moves a requirement to another milestone.
 7. Mark a milestone complete only when all its required tasks are checked and all its applicable acceptance criteria have been verified. Source inspection alone does not verify learner competence, deployed cloud controls, or remote repository settings.
 
 ## Progress tracking
 
-- Use the `FinanceTracker tasks` checkboxes for milestone completion and task counts. Track optional section reviews using their separate total in [STATUS.md](STATUS.md).
+- Use the `FinanceTracker tasks` checkboxes for milestone completion and task counts. Track weekly checkpoints and optional section reviews separately in [STATUS.md](STATUS.md).
 - Update `STATUS.md` after each completed task, in the same change that checks the corresponding box. Record what passed, the evidence, and the repository where checks ran. Also update the summary when a milestone starts, a blocker changes the next step, or an agreed scope change affects the counts.
 - When checking an optional section review, update its total in `STATUS.md` in the same change.
+- When a week starts or finishes, update its tracker entry and record the attempt, Python practice, a blocker or diagnosis, and the pass evidence. Keep the weekly box unchecked while its pass check or independent explanation is unverified.
 - Use the local date (`Asia/Dubai`) for verification records. Link to actual artifacts, tests, or workflow runs when available. Keep private application records, credentials, and full environment dumps out of tracking files.
 
 ## Working with the existing runtime

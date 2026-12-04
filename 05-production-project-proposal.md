@@ -1,5 +1,43 @@
 # Section 5 — Production Project Proposal: **Runway**
 
+## Six-month portfolio — FinanceTracker
+
+Operate the existing FinanceTracker app as one cumulative portfolio project. The application repository owns FastAPI, Vue, Compose, the Dockerfiles, and app CI. CloudOps owns Terraform, local kind manifests, operational scripts, progress, and sanitized runbooks and evidence. The optional Week 6 `/version` change is a small exercise in tracking releases within FinanceTracker. [Weekly schedule](WEEKLY_STUDY_PLAN.md)
+
+The target AWS lab uses the existing Caddy production frontend on one EC2 host. The database stays internal to the Compose network. The local kind environment uses separate disposable PostgreSQL data. The diagram shows target components whose deployments and credentials still need verification.
+
+```mermaid
+flowchart LR
+    user[Browser] -->|HTTPS| frontend[Caddy and Vue on EC2]
+    frontend -->|/api| backend[FastAPI]
+    backend --> pg[(PostgreSQL test volume)]
+    ci[GitHub Actions] --> registry[Approved image registry]
+    registry -->|Image digest| frontend
+    registry -->|Image digest| backend
+    tf[CloudOps Terraform] -->|Network and host| frontend
+    backend -.->|Sanitized logs and alarms| monitoring[CloudWatch]
+    pg -.->|Encrypted backup| backup[Private off-host storage]
+```
+
+| Weeks | Increment | Portfolio evidence |
+|---|---|---|
+| 1–8 | Linux and network diagnostics, independent Python, isolated tests and migrations, reproducible builds and Compose | Request path, healthy and failed checks, test results, and a volume-persistence check |
+| 9–12 | PR checks, a registry digest, and a first manually verified AWS lab deployment | CI run, digest, minimal network diagram, TLS and browser smoke checks |
+| 13–17 | Terraform, protected delivery, alerting, and recovery | Reviewed plan, state controls, deployment and rollback, delivered alarm, and measured restore |
+| 18–21 | The same app in a separate local kind cluster | Manifests, service discovery, probe and rollout results, and one diagnosis |
+| 22–26 | Repeat the full workflow and present it | Clean rebuild, setup and recovery runbook, three labeled incident-style reports, and a brief demo |
+
+### Safety and cost controls
+
+- Confirm AWS access, approved region and spend limit, DNS/TLS, and the disposition of the noted credential before provisioning. Require MFA, short-lived roles, least privilege, private storage, and controlled management access. Keep secrets out of Git, CI output, images, and Terraform state where practical. Protect the state backend as sensitive. [AWS IAM guidance](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html) · [GitHub OIDC on AWS](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws)
+- Enable and verify budget notifications. Treat them as alerts, because charges can accrue before a notification arrives. Timebox one small EC2 lab at a time. Review costs and inventory after each lab, including storage, snapshots, IP addresses, and registries that may remain. Remove approved disposable resources after verifying the target and retention. Keep backups and the original FinanceTracker data protected. [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html) · [EC2 stop and start](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html)
+- Use synthetic data and separate storage and credentials in study environments. Treat deployment rollback, migration compatibility, and database restore as distinct checks. Validate a restore in an isolated application and measure elapsed recovery time and the latest recovered data point. [PostgreSQL dump and restore](https://www.postgresql.org/docs/current/backup-dump.html) · [AWS recovery testing](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_backing_up_data_periodic_recovery_testing_data.html)
+- Reserve local kind for Kubernetes study. EKS, AKS, enterprise landing zones, additional apps, developer portals, and AI platform work remain outside the six-month deliverables.
+
+## Long-term Runway platform reference
+
+The sections below describe a later senior platform project. Use the six-month portfolio scope above for the current implementation.
+
 ## 1. The idea in one paragraph
 
 **Runway is a small internal cloud platform that spans AWS and Azure, plus the workloads that run on it.** It provides one paved road from a Git repository to a running service that is observed, governed, cost-attributed and recoverable, on either cloud. The platform covers:

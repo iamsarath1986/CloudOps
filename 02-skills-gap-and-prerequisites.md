@@ -1,5 +1,7 @@
 # Section 2 — Skills Gap and Prerequisite Analysis
 
+The scores below describe an earlier senior-role assessment. The current starting point is about one year of professional IT experience and AI-assisted coding. Use the Week 0 unaided baseline and weekly checkpoints to assess current skills. [Active baseline and checkpoints](WEEKLY_STUDY_PLAN.md#week-0)
+
 ## 1. How to read this
 
 Every skill is scored on one scale, defined by **what you can demonstrate**, never by what you have read:
