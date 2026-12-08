@@ -1,6 +1,6 @@
 # DevOps learning status
 
-Updated 2026-12-02 (Asia/Dubai).
+Updated 2026-12-08 (Asia/Dubai).
 
 - **Milestones complete** 0 of 23
 - **FinanceTracker tasks** 2 verified, 119 pending
@@ -8,22 +8,22 @@ Updated 2026-12-02 (Asia/Dubai).
 
 ## Next steps
 
-1. Continue [Week 1 Linux shell practice](WEEKLY_STUDY_PLAN.md#week-1) by creating a directory in the scratch repository, copying `notes.txt` into it, renaming the copy, and verifying the result. Return to the Python counting function in a later session to finish the Week 0 baseline.
-2. Before the [Week 11 AWS lab](WEEKLY_STUDY_PLAN.md#week-11), confirm the exact Free plan expiry and remaining credit balance, plus the account owner, region, and budget alert recipient. Target $0 out-of-pocket and capture cloud evidence by the Week 17 checkpoint on 4 April.
+1. Continue [Week 2](WEEKLY_STUDY_PLAN.md#week-2) with a read-only local service check. Run `systemctl status --no-pager --lines=0 systemd-journald.service` and identify the unit's active state and main PID.
+2. Before the [Week 11 AWS lab](WEEKLY_STUDY_PLAN.md#week-11), confirm the exact Free plan expiry and remaining credit balance, plus the account owner, region, and budget alert recipient. Keep the scheduled labs on a $0 out-of-pocket target and capture cloud evidence by Week 17 on 4 April. Estimate any optional EKS and Bedrock capstone costs separately.
 3. Keep the [M00 audit](milestones/M00-foundations.md#financetracker-tasks) open. Its two verified tasks support Week 1. The isolated startup, tests, and migrations are scheduled for Week 6. The CI verification is scheduled for Week 9.
 
 ## Weekly progress
 
-**Current focus** Week 1 shell navigation and search are verified. File creation, copying, and renaming in the scratch directory are next. The Week 0 Python baseline and remaining AWS details are open. [Weekly plan](WEEKLY_STUDY_PLAN.md)
+**Current focus** Week 2 file permissions, user and group identity, and the Ubuntu process hierarchy are recorded. The next check uses `systemctl` to inspect a service. The Week 0 AWS setup details remain open. [Weekly plan](WEEKLY_STUDY_PLAN.md)
 
-Check a week when its pass check and independent explanation are verified. Record each week’s status, hours and Python practice, the diagnosed problem or blocker, and links to the evidence. Record the checkpoint result at Weeks 4, 8, 12, 17, 21, and 26. The milestone totals below count verified technical tasks.
+Check a week when its pass check and independent explanation are verified. Record each week’s status, hours if shared, the diagnosed problem or blocker, and links to the evidence. Python skills practice is optional self-study. Record the checkpoint result at Weeks 4, 8, 12, 17, 21, and 26. The milestone totals below count verified technical tasks.
 
 - [ ] [Week 0](WEEKLY_STUDY_PLAN.md#week-0) · Setup in progress
-- [ ] [Week 1](WEEKLY_STUDY_PLAN.md#week-1) · Linux shell in progress
-- [ ] [Week 2](WEEKLY_STUDY_PLAN.md#week-2) · Users, services, and SSH
+- [x] [Week 1](WEEKLY_STUDY_PLAN.md#week-1) · Linux shell and FinanceTracker request path verified
+- [ ] [Week 2](WEEKLY_STUDY_PLAN.md#week-2) · Users, services, and SSH in progress
 - [ ] [Week 3](WEEKLY_STUDY_PLAN.md#week-3) · Network diagnosis
 - [ ] [Week 4](WEEKLY_STUDY_PLAN.md#week-4) · Bash and Git
-- [ ] [Week 5](WEEKLY_STUDY_PLAN.md#week-5) · Python log parser
+- [ ] [Week 5](WEEKLY_STUDY_PLAN.md#week-5) · Log analysis and automation
 - [ ] [Week 6](WEEKLY_STUDY_PLAN.md#week-6) · FastAPI and isolated tests
 - [ ] [Week 7](WEEKLY_STUDY_PLAN.md#week-7) · Docker images
 - [ ] [Week 8](WEEKLY_STUDY_PLAN.md#week-8) · Compose and persistence
@@ -56,13 +56,25 @@ Check a week when its pass check and independent explanation are verified. Recor
 - **2026-12-01 · Week 0 AWS plan.** The learner confirmed an AWS Free plan, $200 in total Free Tier credits granted, and about six months until the plan ends. The scheduled February–April cloud work fits the reported window if enough credits remain. Verify the exact expiration date and available balance in Week 11. Save sanitized evidence outside AWS by Week 17 so it is available for the final local demo. The $0 out-of-pocket planning target still applies. [AWS credit tracking](https://docs.aws.amazon.com/accounts/latest/reference/bcm-lite-free-tier-track.html)
 - **2026-12-01 · Week 1 shell practice started.** In the scratch Git repository, the learner explained `pwd` and `ls -a`, then supplied terminal output showing the absolute working directory and `.git` in the listing. The next check is relative navigation with `cd`. Python practice and the Week 1 pass check are open.
 - **2026-12-01 · Week 1 path and search practice.** The learner’s terminal output showed `cd ..` reaching `/tmp`, a relative path returning to the scratch directory, `cd /.` reaching `/`, and `cd ~` reaching the home directory. `find` returned `./notes.txt`. `rg -n 'port' notes.txt` returned matching lines 2 and 3. The next practice covers creating a directory, copying a file, and renaming the copy.
+- **2026-12-07 · Week 1 file-handling practice.** The learner’s scratch directory listing showed the original `notes.txt` and the renamed `file-practice/notes-review.txt`. A read-only `cmp` check verified identical contents. The intermediate `notes-copy.txt` was absent. The next practice uses `head` and `tail` on a synthetic service log.
+- **2026-12-07 · Week 1 log practice.** In the scratch repository, the learner showed the first and last two lines of a five-line synthetic log with `head` and `tail`, counted one match with `rg` piped to `wc -l`, and showed that the saved `errors.log` contained the timeout entry. A read-only comparison verified that `errors.log` contains exactly the matching line. Next is the FinanceTracker request path.
+- **2026-12-07 · Week 1 FinanceTracker proxy check.** The learner located the Vite proxy configuration and the Compose target `http://backend:8000`. Their host request to `http://127.0.0.1:5173/api/health` returned `HTTP/1.1 200 OK` and `{"status":"ok"}`. A separate `docker compose ps` check in FinanceTracker confirmed frontend port `5173` and backend mapping `8001` to `8000`. The independent request-path explanation is next.
+- **2026-12-08 · Week 1 guided request-path walkthrough.** The learner identified host port `5173` and the Compose service `backend`, then identified `/health` after distinguishing the URL path from the Python file that defines the route. The unaided summary and Python practice are open.
+- **2026-12-08 · Capstone budget preference.** The learner is open to paying for separately itemized charges for an optional advanced capstone. Price cluster hours, worker compute and storage, Bedrock usage, and the chosen network services before scheduling that lab. The capstone budget is open. [EKS pricing](https://aws.amazon.com/eks/pricing/) · [Bedrock pricing](https://aws.amazon.com/bedrock/pricing/)
+- **2026-12-08 · Week 1 request-path note.** The learner saved `file-practice/request-path.txt` in the scratch repository. The note identified the frontend on port `5173`, Vite’s path rewrite, and `http://backend:8000` as the target for `/health`. The earlier `curl` result provides the response evidence. The five-line synthetic log has one `ERROR` match and is ready for the independent Python check.
+- **2026-12-08 · Assessment scope and Week 1 completion.** The learner asked to skip Python skills assessments. The Week 0 navigation and Git baseline is verified by the earlier port-mapping explanation and staged diff in the scratch repository. Week 0 remains open for AWS details. Week 1 passed using the learner’s shell output, the one matching line in the synthetic log, the FinanceTracker HTTP 200 response, and the request-path explanation in the scratch repository. The next exercise is Linux file permissions.
+- **2026-12-08 · Week 2 started with file permissions.** In the scratch repository, the learner supplied `ls -l` output for `file-practice/service.log` showing mode `-rw-rw-r--` and owner and group `user`. They correctly explained that the owner and group can read and write and that others can only read. Next, practice changing permissions on a disposable copy.
+- **2026-12-08 · Week 2 controlled permission exercise.** In the scratch repository, the learner ran `chmod 644 permissions-demo.log` and showed the copy as `-rw-r--r--` and the original `service.log` as `-rw-rw-r--`. A read-only `stat` confirmed modes `644` and `664` respectively, with both files owned by `user:user`. A read-only `cmp` confirmed identical contents. Next, inspect the current shell user's UID and group membership.
+- **2026-12-08 · Week 2 observed user and group identity.** The learner reported UID `1000`, primary GID `1000`, and membership in group `1000` from `id`. They correctly matched that group to the scratch file. A read-only `stat` in the scratch repository confirmed `service.log` has owner `user` with UID `1000` and group `user` with GID `1000`. Next, inspect the current shell process with `ps`.
+- **2026-12-08 · Week 2 observed shell process.** The learner's `ps -p "$$" -o pid,ppid,user,comm` output from the scratch directory on Ubuntu showed `bash` at PID `164204`, parent PID `155159`, running as `user`. Next, identify the parent process and PID 1 on that Ubuntu system.
+- **2026-12-08 · Week 2 observed parent process and init.** The learner ran `ps -p "$PPID,1" -o pid,ppid,user,comm` from the scratch directory. Their Ubuntu output showed `systemd` at PID `1` running as `root`, and the shell's parent at PID `155159` running as `user` with the displayed command name `gnome-terminal-`. Next, inspect an existing systemd service with `systemctl status`.
 
 ## Milestones
 
 | Milestone | Status | Completed tasks | Pending tasks |
 |---|---|---:|---:|
 | [M00 — Prerequisite audit](milestones/M00-foundations.md#financetracker-tasks) | In progress | 2 | 3 |
-| [M01 — Linux and networking](milestones/M01-linux-networking.md#financetracker-tasks) | Not started | 0 | 9 |
+| [M01 — Linux and networking](milestones/M01-linux-networking.md#financetracker-tasks) | In progress | 0 | 9 |
 | [M02 — Operational automation](milestones/M02-automation.md#financetracker-tasks) | Not started | 0 | 5 |
 | [M03 — Cloud architecture](milestones/M03-cloud-architecture.md#financetracker-tasks) | Not started | 0 | 5 |
 | [M04 — AWS core infrastructure](milestones/M04-aws-core.md#financetracker-tasks) | Not started | 0 | 6 |

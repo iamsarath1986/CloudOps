@@ -4,7 +4,7 @@
 
 Updated 2026-12-01 (Asia/Dubai).
 
-The active goal is **junior DevOps and cloud operations interview readiness in 26 weeks**. Plan for 12–15 hours a week, with a 14-hour default that includes three hours of independent Python. Week 1 starts on 7 December 2026, and Week 26 ends on 6 June 2027. [Weekly schedule and pass checks](WEEKLY_STUDY_PLAN.md)
+The active goal is **junior DevOps and cloud operations interview readiness in 26 weeks**. Plan for 12–15 hours a week, with a 14-hour default that allows up to three hours for optional Python self-study. Week 1 starts on 7 December 2026, and Week 26 ends on 6 June 2027. [Weekly schedule and pass checks](WEEKLY_STUDY_PLAN.md)
 
 Use the existing **FinanceTracker** stack for local Compose, an approved single-EC2 AWS deployment, and a separate local kind deployment. Start with Week 0 and the Week 1 Linux and request-path exercises. The verified local baseline is recorded in M00. [Portfolio scope](05-production-project-proposal.md#six-month-portfolio--financetracker) · [Progress and next steps](STATUS.md)
 

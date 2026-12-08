@@ -6,19 +6,19 @@ The six-month target is junior DevOps, cloud support, Linux/application support,
 
 ## How to use the plan
 
-Plan for **14 hours per week** (364 hours across 26 weeks). Protect **3 hours of independent Python**, with **11 hours for DevOps, the project, and job preparation**. The 12–15 hour range gives 312–390 hours. Aim for about 70% hands-on work, including debugging and verification. Read only the part of each resource needed for the task.
+Plan for **14 hours per week** (364 hours across 26 weeks), including **11 hours for DevOps, the project, and job preparation** and up to **3 hours of optional Python self-study**. The independent Python blocks are self-study prompts. Weekly pass checks and checkpoints assess DevOps work, including verification of existing application tests and deployment tooling. The 12–15 hour range gives 312–390 hours. Aim for about 70% hands-on work, including debugging and verification. Read only the part of each resource needed for the task.
 
 | Day | Default block | Hours |
 |---|---|---:|
 | Monday | Study the concept and predict the behavior you will check | 1.5 |
 | Tuesday | Try the first exercise and capture outputs | 1.5 |
 | Wednesday | Rest | 0 |
-| Thursday | Independent Python in a scratch area or a project branch | 1.5 |
+| Thursday | Optional Python self-study or extra DevOps practice | 1.5 |
 | Friday | Troubleshooting, notes, or job prep starting in Week 9 | 1.5 |
 | Saturday | Build the FinanceTracker increment | 4 |
-| Sunday | Verify and document the work or interview practice (2.5 h), then Python (1.5 h) | 4 |
+| Sunday | Verify and document the work or interview practice (2.5 h), then optional Python or DevOps practice (1.5 h) | 4 |
 
-Start important work unaided for 25–40 minutes, using official docs and local help. Write what you expected, what happened, and what you tried. Then ask AI for one hint or a review. Reimplement or rerun the key part and explain it without AI. Record where you needed help. If you only have **8–10 hours**, keep the 3-hour Python block and spend 5–7 hours on that week's fallback. Mark a week complete only when its pass check and independent explanation are verified. Carry an unmet check into the next week. The time boxes and counts below are targets. [Progress tracker](STATUS.md)
+Start important work unaided for 25–40 minutes, using official docs and local help. Write what you expected, what happened, and what you tried. Then ask AI for one hint or a review. Reimplement or rerun the key part and explain it without AI. Record where you needed help. If you only have **8–10 hours**, prioritize that week's fallback. Mark a week complete only when its pass check and independent explanation are verified. Carry an unmet check into the next week. The time boxes and counts below are targets. [Progress tracker](STATUS.md)
 
 ### Week 0
 
@@ -27,7 +27,7 @@ Start important work unaided for 25–40 minutes, using official docs and local 
 - [x] Locate the CloudOps and FinanceTracker checkouts. Use an Ubuntu shell or a disposable Linux VM, a separate lab directory, and a scratch Git branch. Verify `git --version`, `python3 --version`, `docker compose version`, and `curl --version`. Note which tools and permissions are available. [Setup evidence](STATUS.md#weekly-evidence-log)
 - [x] Check that you can sign in to GitHub with MFA. Confirm which repositories may be shared. Use ignored local environment files and synthetic samples. Read the existing FinanceTracker repository instructions and the development and production Compose definitions. [Setup evidence](STATUS.md#weekly-evidence-log) · [GitHub account security](https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication)
 - [ ] Record the AWS account-access owner, proposed region, spending limit, and notification recipient. List unknowns for Week 11. Before the first cloud lab, verify MFA, the disposition of the AWS credential finding, and budget-alert delivery. Use an approved account and temporary credentials. [AWS IAM practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html) · [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html)
-- [ ] Take a 30-minute baseline without AI. Navigate to an app file, explain one port mapping, create a scratch Git diff, and write a Python function that counts values in a small list. Record what worked and where you needed a hint. Open or link the existing M00 evidence to avoid duplicate verification. [Ubuntu terminal guide](https://ubuntu.com/tutorials/command-line-for-beginners) · [Python tutorial](https://docs.python.org/3/tutorial/) · [M00 evidence](STATUS.md#completed-tasks)
+- [x] Attempt a navigation and Git baseline on your own before asking for hints. Navigate to an app file, explain one port mapping, and show a scratch Git diff. Record what worked and where you needed a hint. Open or link the existing M00 evidence to avoid duplicate verification. [Ubuntu terminal guide](https://ubuntu.com/tutorials/command-line-for-beginners) · [M00 evidence](STATUS.md#completed-tasks)
 
 **Setup pass check.** Record the local tools and isolated workspace, relevant access or sharing limits, open AWS decisions, and baseline results in `STATUS.md`. Resolve cloud prerequisites before launching resources.
 
@@ -36,15 +36,15 @@ Start important work unaided for 25–40 minutes, using official docs and local 
 | By the end of | Pass evidence |
 |---|---|
 | [Week 4](#week-4) · 3 January | Sign in to a Linux lab VM over SSH, inspect a systemd service and its logs, explain the browser-to-API DNS/TCP/HTTP path, and run your own Bash health check with correct success and failure exit codes. |
-| [Week 8](#week-8) · 31 January | Independently write and test a small FastAPI change and rebuild the existing app in an isolated Compose project. Show a working proxy request and data surviving a container restart in its test volume. |
+| [Week 8](#week-8) · 31 January | Show the existing backend test and migration results and rebuild FinanceTracker in an isolated Compose project. Show a working proxy request and data surviving a container restart in its test volume. |
 | [Week 12](#week-12) · 28 February | Show a passing CI run, a published image digest, and an approved EC2 deployment reached by a browser or HTTPS probe. A missing AWS or DNS prerequisite leaves that part open. Start applications this week or earlier. |
 | [Week 17](#week-17) · 4 April | Reproduce the approved AWS baseline from Terraform, deploy a known digest, receive an alert, and recover the app and synthetic data to an isolated target. Record measured rollback and restore times. |
 | [Week 21](#week-21) · 2 May | On a local kind cluster, deploy the app, verify service discovery and probes, change replica count, roll forward and back, and diagnose a disposable Pod or Service fault from events or logs. |
-| [Week 26](#week-26) · 6 June | Demonstrate the full project, reproduce a script or fix without AI, explain release and recovery decisions, present three case reports labeled by environment, and show a targeted application tracker with actual activity. |
+| [Week 26](#week-26) · 6 June | Demonstrate the full project, diagnose a Linux or Kubernetes issue without AI, explain release and recovery decisions, present three case reports labeled by environment, and show a targeted application tracker with actual activity. |
 
-Two short weeks in a row call for a simpler project increment. Keep Linux, Git, the Python block, Compose, CI, AWS access and security, Terraform, and the smallest verified release and restore. Drop extra services, a second registry, dashboards beyond one useful view, and advanced Kubernetes configuration first. If AWS approval is delayed, continue CI, plan review where possible, and local Compose and kind. Record cloud checks as pending and reserve Week 22 or 23 to verify them once access is ready.
+Two short weeks in a row call for a simpler project increment. Keep Linux, Git, Compose, CI, AWS access and security, Terraform, and the smallest verified release and restore. Drop extra services, a second registry, dashboards beyond one useful view, and advanced Kubernetes configuration first. If AWS approval is delayed, continue CI, plan review where possible, and local Compose and kind. Record cloud checks as pending and reserve Week 22 or 23 to verify them once access is ready.
 
-Azure, managed Kubernetes, service meshes, complex microservices, advanced Kubernetes administration, paid certifications, and advanced algorithms are later options. Reassess FDE or backend interest at Week 13 using your actual independent Python work. Keep the AWS and DevOps plan as the main path for this period. [Career preparation](appendix/A3-portfolio-and-interview.md#six-month-job-preparation)
+Azure, managed Kubernetes, service meshes, complex microservices, advanced Kubernetes administration, paid certifications, and advanced algorithms are later options. Reassess FDE or backend interest at Week 13 using your project experience and application feedback. Keep the AWS and DevOps plan as the main path for this period. [Career preparation](appendix/A3-portfolio-and-interview.md#six-month-job-preparation)
 
 ## Weekly schedule
 
@@ -56,7 +56,7 @@ Get comfortable finding files and reading command output in Linux. Support engin
 
 - **DevOps, project, and career (11 h).** Monday (1.5 h), use `pwd`, `ls -la`, `cd`, `find`, and `rg` in the lab directory. Tuesday (1.5 h), create, copy, move, and inspect sample files there. Friday (1.5 h), use `head`, `tail`, pipes, and redirection on a synthetic log. Saturday (4 h), find FinanceTracker’s Compose files, `backend/app/main.py`, and the frontend proxy config. Check the running frontend port with `docker compose ps`, then try `curl --fail --max-time 5 http://127.0.0.1:5173/api/health` if it is still mapped to `5173`. Sunday (2.5 h), sketch the request path and start an evidence note.
 - **Independent Python (3 h).** Thursday and Sunday (1.5 h each), write a function that counts matching strings in an in-memory list of five sample log lines. Print the result and run one assertion without AI.
-- **Output and pass check.** Save a sanitized command transcript, a one-paragraph request-path explanation, and the Python file or snippet. Independently locate the three config/code files, produce the expected line count from the sample, and show the expected status and body from the frontend’s health proxy.
+- **Output and pass check.** Record sanitized shell output and a one-paragraph request-path explanation. Independently locate the three config/code files, use shell filters to count matching lines in the sample log, and show the expected status and body from the frontend’s health proxy.
 - **8–10 h fallback.** Find the three files, practice inspecting one synthetic log, and repeat the health check. Defer the longer shell drills.
 - **Explain without AI.** What changes when you use a relative path, and why does a request to the frontend’s `/api/health` reach FastAPI?
 - **Resources** [Ubuntu command line for beginners](https://ubuntu.com/tutorials/command-line-for-beginners) · [Python tutorial](https://docs.python.org/3/tutorial/)
@@ -106,10 +106,10 @@ Automate a repeatable operational check with Git history that a teammate can rev
 
 Read existing service behavior and automate a small part of log review. This develops scripts you can maintain under pressure.
 
-- **DevOps, project, and career (11 h).** Review how request logs separate route, status, and timing from personal data (2 h). Make a synthetic log fixture resembling sanitized FinanceTracker health traffic. Compare a shell count using filters with your Python output. Document a reproducible invocation and redact any example from real logs (7 h). Record one diagnostic question the script answers and review its scope (2 h).
+- **DevOps, project, and career (11 h).** Review how request logs separate route, status, and timing from personal data (2 h). Make a synthetic log fixture resembling sanitized FinanceTracker health traffic. Use shell tools to count requests by HTTP status class. Document a reproducible invocation and redact any example from real logs (7 h). Record one diagnostic question the script answers and review its scope (2 h).
 - **Independent Python (3 h).** Write an independent log parser with functions, a dictionary by status class, file I/O, and exception handling for malformed input. Exercise a good file, a malformed line, and a missing file.
-- **Output and pass check.** Produce the documented expected counts on a synthetic fixture and a nonzero exit status with a readable message for a missing file. Show two independent tests or assertions.
-- **8–10 h fallback.** Support a simple three-field fixture and the missing-file case. Defer argparse options and report formatting.
+- **Output and pass check.** Show the expected counts on a synthetic fixture and a nonzero exit status with a readable message for a missing file.
+- **8–10 h fallback.** Use a simple three-field fixture and demonstrate the missing-file case. Defer report formatting.
 - **Explain without AI.** When should malformed data be skipped, and when should a CLI return an error?
 - **Resources** [Python I/O](https://docs.python.org/3/tutorial/inputoutput.html) · [Python tutorial on errors](https://docs.python.org/3/tutorial/errors.html) · [pytest quickstart](https://docs.pytest.org/en/stable/getting-started.html)
 
@@ -117,12 +117,12 @@ Read existing service behavior and automate a small part of log review. This dev
 
 *11 Jan 2027 – 17 Jan 2027 · M00 · M02*
 
-Test a small FastAPI change and make database initialization reproducible. This connects application knowledge with deployment and CI.
+Run the existing FastAPI tests and make database initialization reproducible. This connects application knowledge with deployment and CI.
 
 - **DevOps, project, and career (11 h).** Review FinanceTracker’s fixture and FastAPI startup path (2 h). Create a disposable PostgreSQL instance with separate network and volume, explicit test-only configuration, and matching test credentials. Confirm the target before importing the app. Run Alembic to head and the backend suite, then inspect any test isolation or fixture failures (7 h). Record database isolation and actual results (2 h).
 - **Independent Python (3 h).** In the existing app’s approved test branch, write a small read-only `/version` endpoint using a test version value and a pytest assertion. Use a virtual environment and dependencies compatible with the repo. If app edits are deferred, independently write a health-route test and explain how you would add release metadata.
-- **Output and pass check.** Record `alembic upgrade head`, `alembic current` matching the expected head, the pytest result, and a passing test you wrote. Keep the M00 box open if the existing suite or migration remains unverified.
-- **8–10 h fallback.** Verify isolation and migration to head, then run a relevant test file and preserve the rest as pending. Keep the independent endpoint or test exercise.
+- **Output and pass check.** Record `alembic upgrade head`, `alembic current` matching the expected head, and the existing suite’s pytest result. Keep the M00 box open if the existing suite or migration remains unverified.
+- **8–10 h fallback.** Verify isolation and migration to head, then run a relevant test file and preserve the rest as pending.
 - **Explain without AI.** Why must `DATABASE_URL` be set before import, and why can a request dependency override leave startup using a different connection?
 - **Resources** [Python venv](https://docs.python.org/3/library/venv.html) · [FastAPI testing](https://fastapi.tiangolo.com/tutorial/testing/) · [Alembic tutorial](https://alembic.sqlalchemy.org/en/latest/tutorial.html)
 
@@ -212,7 +212,7 @@ Make a reviewable infrastructure change in Terraform. IaC roles value accurate p
 
 - **DevOps, project, and career (11 h).** Learn providers, HCL, inputs, outputs, state, and the `init`/`plan`/`apply`/`destroy` lifecycle (2 h). Build a local fixture or an approved disposable lab resource separate from the FinanceTracker deployment. Review the plan, apply it if approved, observe state, and review a narrowly scoped cleanup plan before removing the disposable resource (7 h). Review application feedback and do the Week 13 FDE interest check (2 h).
 - **Independent Python (3 h).** Write a parser for a small sanitized Terraform plan JSON fixture. Report create/change/delete counts and return a distinct exit code for an unexpected delete.
-- **Output and pass check.** Save `terraform validate` and a reviewed plan showing the expected action, plus apply/cleanup evidence if using an approved resource. Demonstrate that your parser flags a test delete.
+- **Output and pass check.** Save `terraform validate` and a reviewed plan showing the expected action, plus apply/cleanup evidence if using an approved resource. Identify a deletion or replacement in a sample plan and explain how it affects the resource.
 - **8–10 h fallback.** Use a local Terraform resource and a compliant plan. Defer an AWS apply until the cost and access window is available.
 - **Explain without AI.** What is Terraform state, and why can a seemingly small configuration edit require resource replacement?
 - **Resources** [HashiCorp Terraform AWS tutorials](https://developer.hashicorp.com/terraform/tutorials/aws-get-started) · [Python tutorial](https://docs.python.org/3/tutorial/)
@@ -381,7 +381,7 @@ Show that you can operate and explain the system independently and keep the job-
 
 - **DevOps, project, and career (11 h).** Review the six checkpoint results and choose the missing proof most likely to affect interviews (2 h). Reproduce a release or isolated restore from the runbook, take a timed Linux or Kubernetes troubleshooting assessment, and run a mock interview focused on gaps from real screening (7 h). Update evidence, applications, and the next month’s top priority from observed feedback (2 h).
 - **Independent Python (3 h).** Write a small health or fixture-analysis tool without AI. Include arguments, failure handling, and tests, then explain the code and one debugging choice before requesting review.
-- **Output and pass check.** Demonstrate the project, one independent script, release and recovery evidence, and the verified checklist behind your claims. Record practice and application activity plus the next skills gap to address.
-- **8–10 h fallback.** Finish one end-to-end verification, the independent Python check, and an application review. Keep the exact incomplete gate visible.
+- **Output and pass check.** Demonstrate the project, show the evidence from the independent troubleshooting exercise, and present the release and recovery checks behind your claims. Record practice and application activity plus the next skills gap to address.
+- **8–10 h fallback.** Finish one end-to-end verification, one short troubleshooting exercise, and an application review. Keep the exact incomplete gate visible.
 - **Explain without AI.** What would you check after a deploy raises HTTP 5xx? When would you roll back, when would you restore, and how would you explain the trade-off?
 - **Resources** [Kubernetes troubleshooting](https://kubernetes.io/docs/tasks/debug/debug-application/) · [AWS recovery verification](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_backing_up_data_periodic_recovery_testing_data.html) · [Job preparation](appendix/A3-portfolio-and-interview.md#six-month-job-preparation)

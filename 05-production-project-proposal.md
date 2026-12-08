@@ -21,7 +21,7 @@ flowchart LR
 
 | Weeks | Increment | Portfolio evidence |
 |---|---|---|
-| 1–8 | Linux and network diagnostics, independent Python, isolated tests and migrations, reproducible builds and Compose | Request path, healthy and failed checks, test results, and a volume-persistence check |
+| 1–8 | Linux and network diagnostics, shell automation, isolated tests and migrations, reproducible builds and Compose | Request path, healthy and failed checks, test results, and a volume-persistence check |
 | 9–12 | PR checks, a registry digest, and a first manually verified AWS lab deployment | CI run, digest, minimal network diagram, TLS and browser smoke checks |
 | 13–17 | Terraform, protected delivery, alerting, and recovery | Reviewed plan, state controls, deployment and rollback, delivered alarm, and measured restore |
 | 18–21 | The same app in a separate local kind cluster | Manifests, service discovery, probe and rollout results, and one diagnosis |

@@ -14,7 +14,7 @@ Updated 2026-12-01.
 
 1. Use M00 to audit the existing application. Sequence scoped work by the weekly plan and satisfy technical dependencies before implementation. A week may verify part of several milestones, and a milestone can stay open beyond the six-month plan.
 2. Use the `FinanceTracker tasks` section in each milestone for its acceptance criteria. Record agreed scope changes and their reasons in the milestone file. Check an optional section review after using or reviewing the supporting material.
-3. Explain the required concept in plain language. For learning exercises, let the learner attempt the task first and offer hints or review. Verify work through builds, health checks, application use, logs, and focused tests. Keep the weekly independent Python practice and explanation check visible in the evidence.
+3. Explain the required concept in plain language. For learning exercises, let the learner attempt the task first and offer hints or review. Verify work through builds, health checks, application use, logs, and focused tests. Treat the weekly Python prompts as optional self-study.
 4. Use actual observations and the bounded exercises scheduled in disposable lab environments. Label each case as an observed finding or controlled exercise. Preserve the live FinanceTracker stack and data during all practice.
 5. Adapt example services and deployment units to FinanceTracker. For example, its existing `/health` is a liveness starting point, not proof of database readiness. A Compose deployment does not need an unused bare-Uvicorn systemd unit; document any replacement and verify it on the eventual target.
 6. New tasks start as `- [ ]`. Mark a task `- [x]` only after its requirements are fulfilled and verified. A blocked or unverified task stays unchecked. Record a reason and follow-up destination for any agreed change that moves a requirement to another milestone.
@@ -25,7 +25,7 @@ Updated 2026-12-01.
 - Use the `FinanceTracker tasks` checkboxes for milestone completion and task counts. Track weekly checkpoints and optional section reviews separately in [STATUS.md](STATUS.md).
 - Update `STATUS.md` after each completed task, in the same change that checks the corresponding box. Record what passed, the evidence, and the repository where checks ran. Also update the summary when a milestone starts, a blocker changes the next step, or an agreed scope change affects the counts.
 - When checking an optional section review, update its total in `STATUS.md` in the same change.
-- When a week starts or finishes, update its tracker entry and record the attempt, Python practice, a blocker or diagnosis, and the pass evidence. Keep the weekly box unchecked while its pass check or independent explanation is unverified.
+- When a week starts or finishes, update its tracker entry and record the attempt, a blocker or diagnosis, and the pass evidence. Record any Python practice the learner chooses to share. Keep the weekly box unchecked while its pass check or independent explanation is unverified.
 - Use the local date (`Asia/Dubai`) for verification records. Link to actual artifacts, tests, or workflow runs when available. Keep private application records, credentials, and full environment dumps out of tracking files.
 
 ## Working with the existing runtime
