@@ -1,0 +1,46 @@
+ssh sarath@192.168.122.174
+
+virsh list --all
+virsh domifaddr centos10
+virsh start centos10
+virsh shutdown centos10
+virsh destroy centos10
+
+
+
+cd ./
+cd /.
+cd ~
+
+# ls -la
+
+# file . -type f -name 'note.txt' -> Find file
+
+# rg -> Recursive search
+
+# cp -p -> same as --preserve=mode,ownership,timestamps
+
+# ps -p "$$" -o pid,ppid,user,comm ->  inspect the current shell process.
+        Note: ""$$" expands the shell’s process ID.
+
+# ps -p "$PPID,1" -o pid,ppid,user,comm
+        Notes: $PPID expands to the PID of your shell’s parent process.
+        eg: ps -p "$PPID,4816,1" -o pid,ppid,user,comm
+            PID    PPID USER     COMMAND
+              1       0 root     systemd
+           4816       1 user     systemd
+         155159    4816 user     gnome-terminal-
+
+# systemctl status systemd-journald.service --no-pager --lines=0
+        Notes:
+            # systemctl - Control the systemd system and service manager
+            # --no-pager  prints the output directly in your terminal. Not need to press `q` to exit.
+            # --lines=0 shows zero recent journal entries in the status output.
+
+# journalctl -u systemd-journald.service -n 5 --no-pager
+        Notes:
+            # --no-pager  prints the output directly in your terminal. Not need to press `q` to exit.
+
+# What is systemctl and journalctl?
+    systemctl -> it inspects and control services. You can check whether a service is running or not.
+    journalctl -> it reads the collected logs. You can filter by service.

@@ -1,6 +1,6 @@
 # DevOps learning status
 
-Updated 2026-12-08 (Asia/Dubai).
+Updated 2026-12-09 (Asia/Dubai).
 
 - **Milestones complete** 0 of 23
 - **FinanceTracker tasks** 2 verified, 119 pending
@@ -8,13 +8,13 @@ Updated 2026-12-08 (Asia/Dubai).
 
 ## Next steps
 
-1. Continue [Week 2](WEEKLY_STUDY_PLAN.md#week-2) with a read-only local service check. Run `systemctl status --no-pager --lines=0 systemd-journald.service` and identify the unit's active state and main PID.
+1. Continue [Week 2](WEEKLY_STUDY_PLAN.md#week-2) in the disposable `cloudops-week2` guest by checking `systemctl show --property=MainPID nginx.service` and `sudo ss -ltnp 'sport = :80'`. Match the service's main PID to the socket's process list and identify the listening address.
 2. Before the [Week 11 AWS lab](WEEKLY_STUDY_PLAN.md#week-11), confirm the exact Free plan expiry and remaining credit balance, plus the account owner, region, and budget alert recipient. Keep the scheduled labs on a $0 out-of-pocket target and capture cloud evidence by Week 17 on 4 April. Estimate any optional EKS and Bedrock capstone costs separately.
 3. Keep the [M00 audit](milestones/M00-foundations.md#financetracker-tasks) open. Its two verified tasks support Week 1. The isolated startup, tests, and migrations are scheduled for Week 6. The CI verification is scheduled for Week 9.
 
 ## Weekly progress
 
-**Current focus** Week 2 file permissions, user and group identity, and the Ubuntu process hierarchy are recorded. The next check uses `systemctl` to inspect a service. The Week 0 AWS setup details remain open. [Weekly plan](WEEKLY_STUDY_PLAN.md)
+**Current focus** Week 2 public-key SSH login and Nginx's running state are verified on the disposable Ubuntu guest. The main PID and listening address are next. The Week 0 AWS setup details remain open. [Weekly plan](WEEKLY_STUDY_PLAN.md)
 
 Check a week when its pass check and independent explanation are verified. Record each week’s status, hours if shared, the diagnosed problem or blocker, and links to the evidence. Python skills practice is optional self-study. Record the checkpoint result at Weeks 4, 8, 12, 17, 21, and 26. The milestone totals below count verified technical tasks.
 
@@ -68,6 +68,19 @@ Check a week when its pass check and independent explanation are verified. Recor
 - **2026-12-08 · Week 2 observed user and group identity.** The learner reported UID `1000`, primary GID `1000`, and membership in group `1000` from `id`. They correctly matched that group to the scratch file. A read-only `stat` in the scratch repository confirmed `service.log` has owner `user` with UID `1000` and group `user` with GID `1000`. Next, inspect the current shell process with `ps`.
 - **2026-12-08 · Week 2 observed shell process.** The learner's `ps -p "$$" -o pid,ppid,user,comm` output from the scratch directory on Ubuntu showed `bash` at PID `164204`, parent PID `155159`, running as `user`. Next, identify the parent process and PID 1 on that Ubuntu system.
 - **2026-12-08 · Week 2 observed parent process and init.** The learner ran `ps -p "$PPID,1" -o pid,ppid,user,comm` from the scratch directory. Their Ubuntu output showed `systemd` at PID `1` running as `root`, and the shell's parent at PID `155159` running as `user` with the displayed command name `gnome-terminal-`. Next, inspect an existing systemd service with `systemctl status`.
+- **2026-12-08 · Week 2 observed process ancestry.** From the scratch directory on Ubuntu, the learner ran `ps -p "$PPID,4816,1" -o pid,ppid,user,comm`. Matching each `PPID` to a `PID` in this and the previous output verified the chain from Bash (`164204`) to GNOME Terminal (`155159`), the user-level `systemd` (`4816`), and the system-level `systemd` running as root (`1`).
+- **2026-12-09 · Week 2 observed service status.** On the learner's Ubuntu system, `systemctl status --no-pager --lines=0 systemd-journald.service` showed `active (running)` with main PID `429`. Next, use `journalctl` to inspect entries for the same unit.
+- **2026-12-09 · Week 2 observed service log.** The learner shared a `journalctl` entry from their Ubuntu system at `Nov 16 08:33:16`. It showed that journald received a runtime journal flush request. The entry's PID `429` matched the main PID from the service status check. Next, inspect package metadata for Nginx and OpenSSH.
+- **2026-12-09 · Week 2 observed APT metadata.** The learner's `apt-cache policy nginx openssh-server` output on Ubuntu showed `Installed: (none)` for both packages. The local cache listed candidates `1.24.0-2ubuntu7.21` for Nginx and `1:9.6p1-3ubuntu13.20` for OpenSSH Server from Ubuntu's Noble updates and security repositories. Next, check the local VM inventory for the disposable service lab.
+- **2026-12-09 · Week 2 observed local VM inventory.** The learner's read-only `virsh` listing on Ubuntu showed one running guest, `centos10`. The SSH and Nginx exercise calls for a disposable Ubuntu guest. Next, identify the active storage pools and networks for a separate guest.
+- **2026-12-09 · Week 2 observed libvirt storage and network inventory.** The learner's read-only `virsh` output showed active storage pools `boot`, `Downloads`, and `images`, plus the active, persistent `default` network. Next, prepare the SSH public key for the lab. Pool capacity and network forwarding mode still need verification before guest creation.
+- **2026-12-09 · Week 2 controlled SSH key preparation.** The learner shared the SHA-256 fingerprint for the dedicated Ed25519 public key labeled `cloudops-week2`. A read-only fingerprint check of the public key file matched the learner's output. Key-based login remains pending until the lab guest is running.
+- **2026-12-09 · Week 2 observed VM storage and NAT configuration.** The learner's read-only libvirt checks reported `550.09 GiB` available in the `images` pool and `<forward mode='nat'>` for the `default` network. Next, verify the Ubuntu 24.04 LTS amd64 cloud image against the published checksum before import. [Official checksum manifest](https://cloud-images.ubuntu.com/releases/noble/release/SHA256SUMS)
+- **2026-12-09 · Week 2 controlled image verification.** The learner's SHA-256 check for `ubuntu-24.04-server-cloudimg-amd64.img` returned `OK`. A second local check against the downloaded Canonical manifest matched, and `qemu-img info` confirmed a QCOW2 disk. Next, boot a separate copy in the local libvirt lab. [Official checksum manifest](https://cloud-images.ubuntu.com/releases/noble/release/SHA256SUMS)
+- **2026-12-09 · Week 2 controlled Ubuntu guest creation.** The learner reported that `virt-install` completed domain creation for the disposable lab. It displayed an advisory about using the generic OS profile. Guest state, DHCP lease, and public-key SSH login still need verification.
+- **2026-12-09 · Week 2 observed guest state and address.** The learner's read-only libvirt checks showed `cloudops-week2` as `running` and reported an IPv4 DHCP lease of `192.168.122.60/24`. Next, test SSH as the non-root `ubuntu` user with the dedicated key.
+- **2026-12-09 · Week 2 verified SSH login.** The learner used the dedicated key and public-key authentication to connect from the Ubuntu host to the disposable guest. SSH saved the guest's Ed25519 host key on first connection. The remote `id` command returned `uid=1000(ubuntu)`, and `hostname` returned `cloudops-week2`. Next, install and inspect Nginx on the guest.
+- **2026-12-09 · Week 2 observed Nginx service start.** In the disposable Ubuntu lab, the learner's `systemctl status nginx.service` output showed `active (running)` since `13:07:55 UTC`. Next, verify the main PID and listening socket.
 
 ## Milestones
 
