@@ -1,6 +1,6 @@
 # DevOps learning status
 
-Updated 2026-12-09 (Asia/Dubai).
+Updated 2026-12-30 (Asia/Dubai).
 
 - **Milestones complete** 0 of 23
 - **FinanceTracker tasks** 2 verified, 119 pending
@@ -11,6 +11,8 @@ Updated 2026-12-09 (Asia/Dubai).
 1. Continue [Week 2](WEEKLY_STUDY_PLAN.md#week-2) in the disposable `cloudops-week2` guest by checking `systemctl show --property=MainPID nginx.service` and `sudo ss -ltnp 'sport = :80'`. Match the service's main PID to the socket's process list and identify the listening address.
 2. Before the [Week 11 AWS lab](WEEKLY_STUDY_PLAN.md#week-11), confirm the exact Free plan expiry and remaining credit balance, plus the account owner, region, and budget alert recipient. Keep the scheduled labs on a $0 out-of-pocket target and capture cloud evidence by Week 17 on 4 April. Estimate any optional EKS and Bedrock capstone costs separately.
 3. Keep the [M00 audit](milestones/M00-foundations.md#financetracker-tasks) open. Its two verified tasks support Week 1. The isolated startup, tests, and migrations are scheduled for Week 6. The CI verification is scheduled for Week 9.
+
+For Python self-study, resume with the [Python for DevOps guide](python/README.md#next-exercise). It records the verified disk checker and how to continue from another machine.
 
 ## Weekly progress
 
@@ -81,6 +83,16 @@ Check a week when its pass check and independent explanation are verified. Recor
 - **2026-12-09 · Week 2 observed guest state and address.** The learner's read-only libvirt checks showed `cloudops-week2` as `running` and reported an IPv4 DHCP lease of `192.168.122.60/24`. Next, test SSH as the non-root `ubuntu` user with the dedicated key.
 - **2026-12-09 · Week 2 verified SSH login.** The learner used the dedicated key and public-key authentication to connect from the Ubuntu host to the disposable guest. SSH saved the guest's Ed25519 host key on first connection. The remote `id` command returned `uid=1000(ubuntu)`, and `hostname` returned `cloudops-week2`. Next, install and inspect Nginx on the guest.
 - **2026-12-09 · Week 2 observed Nginx service start.** In the disposable Ubuntu lab, the learner's `systemctl status nginx.service` output showed `active (running)` since `13:07:55 UTC`. Next, verify the main PID and listening socket.
+- **2026-12-30 · Optional Python practice.** The learner wrote a [disk usage classifier](python/disk_check.py). In CloudOps, a direct run with the saved value of 90 printed `CRITICAL`. Checks with sample values confirmed `OK` at 0 and 79, `WARNING` at 80 and 89, and `CRITICAL` at 90 and 100. The next exercise is to move the conditions into a function that returns the status.
+- **2026-12-30 · Optional Python function practice.** The learner moved the classification into `classify_disk_usage` in [disk_check.py](python/disk_check.py). The script printed the expected four results, and direct function calls in CloudOps verified the returned strings at 0, 79, 80, 89, 90, and 100. The next exercise is to classify the root filesystem using the used and total bytes from `shutil.disk_usage`.
+- **2026-12-30 · Optional Python filesystem practice.** In CloudOps, [disk_check.py](python/disk_check.py) calculated 42.59% usage for the root filesystem, which matched a separate check using filesystem metadata. The script printed `OK`. Controlled inputs verified both thresholds and returned `WARNING` for 170 used out of 200 (85%). The next exercise is to include the measured percentage in the output.
+- **2026-12-30 · Optional Python string formatting practice.** In CloudOps, [disk_check.py](python/disk_check.py) printed `OK | / | 42.6%`. Controlled inputs confirmed that 79.96% and 89.96% display as 80.0% and 90.0% while retaining their respective `OK` and `WARNING` statuses. The next exercise is to report each status through a process exit code.
+- **2026-12-30 · Optional Python exit code practice.** In CloudOps, [disk_check.py](python/disk_check.py) exited with codes 0, 1, 1, and 2 for controlled inputs of 79%, 80%, 89%, and 90%. The live run and all controlled runs printed nothing. Each branch calls `sys.exit()` before the classifier returns or the caller prints the status. The next step is to return the status, print the result, and then exit with the corresponding code.
+- **2026-12-30 · Optional Python exit code follow-up.** The classifier in [disk_check.py](python/disk_check.py) now returns a status, and the caller prints it before exiting. In CloudOps, a live run printed `OK` and exited with 0. Controlled runs verified `OK` and 0 at 79%, `WARNING` and 1 at 80% and 89%, and `CRITICAL` and 2 at 90%. The current output contains only the status. The earlier path and percentage display can be restored in the print call.
+- **2026-12-30 · Optional Python disk checker verification.** The learner restored the formatted output in [disk_check.py](python/disk_check.py). A live CloudOps run printed `OK | / | 42.6%` and exited with 0. Controlled runs verified the full output and exit codes 0, 1, and 2 at and just below both thresholds, including values whose displayed percentages round up.
+- **2026-12-30 · Optional Python command-line argument practice.** In CloudOps, live and controlled checks confirmed that [disk_check.py](python/disk_check.py) queries `/` by default and `/tmp` when supplied as an argument. Controlled runs with `/tmp` returned the expected status and exit codes 0, 1, and 2. The output still labels the measurement as `/` because the print call uses a literal path. The follow-up is to display the same path passed to `disk_usage()`.
+- **2026-12-30 · Optional Python path display verification.** The learner updated [disk_check.py](python/disk_check.py) to print the selected path. Live CloudOps runs displayed `OK | / | 42.6%` and `OK | /tmp | 1.0%`, both with exit code 0. Controlled runs confirmed that the printed path matches the path passed to `disk_usage()` and verified exit codes 0, 1, and 2 at and just below the thresholds.
+- **2026-12-30 · Optional Python study guide.** Added a [portable guide](python/README.md) with the disk checker checkpoint and commands for resuming on another Ubuntu machine. The next practice task is handling a missing path with a dedicated error message and exit code 3.
 
 ## Milestones
 
