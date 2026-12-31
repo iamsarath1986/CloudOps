@@ -1,6 +1,6 @@
 # DevOps learning status
 
-Updated 2026-12-30 (Asia/Dubai).
+Updated 2026-12-31 (Asia/Dubai).
 
 - **Milestones complete** 0 of 23
 - **FinanceTracker tasks** 2 verified, 119 pending
@@ -93,6 +93,9 @@ Check a week when its pass check and independent explanation are verified. Recor
 - **2026-12-30 · Optional Python command-line argument practice.** In CloudOps, live and controlled checks confirmed that [disk_check.py](python/disk_check.py) queries `/` by default and `/tmp` when supplied as an argument. Controlled runs with `/tmp` returned the expected status and exit codes 0, 1, and 2. The output still labels the measurement as `/` because the print call uses a literal path. The follow-up is to display the same path passed to `disk_usage()`.
 - **2026-12-30 · Optional Python path display verification.** The learner updated [disk_check.py](python/disk_check.py) to print the selected path. Live CloudOps runs displayed `OK | / | 42.6%` and `OK | /tmp | 1.0%`, both with exit code 0. Controlled runs confirmed that the printed path matches the path passed to `disk_usage()` and verified exit codes 0, 1, and 2 at and just below the thresholds.
 - **2026-12-30 · Optional Python study guide.** Added a [portable guide](python/README.md) with the disk checker checkpoint and commands for resuming on another Ubuntu machine. The next practice task is handling a missing path with a dedicated error message and exit code 3.
+- **2026-12-31 · Optional Python exception handling attempt.** In CloudOps, [disk_check.py](python/disk_check.py) caught `FileNotFoundError` and sent the expected message to standard error. The missing-path run exited with 1 because `sys.exit()` received a string. Live checks of `/` and `/tmp` and controlled checks of codes 0, 1, and 2 passed. The [exercise](python/README.md#missing-path-exercise) stayed open for exit code 3.
+- **2026-12-31 · Optional Python exception handling follow-up.** A missing-path run in CloudOps printed the expected message and exited with 3. The message went to standard output, and standard error was empty. Live paths and controlled threshold checks passed. The [exercise](python/README.md#missing-path-exercise) stayed open for the standard error check.
+- **2026-12-31 · Optional Python exception handling verified.** In CloudOps, the [missing-path exercise](python/README.md#missing-path-exercise) passed with the expected message on standard error, empty standard output, and exit code 3. Live runs checked `/` and `/tmp`. Controlled runs at 79%, 80%, 89%, and 90% verified exit codes 0, 1, 1, and 2. The [next exercise](python/README.md#next-exercise) is to write repeatable threshold tests.
 
 ## Milestones
 

@@ -8,7 +8,11 @@ if len(arg) == 2:
 else:
     filesystem = '/'
 
-usage = disk_usage(filesystem)
+try:
+    usage = disk_usage(filesystem)
+except FileNotFoundError:
+    print(f"ERROR | {filesystem} | Path does not exist", file=sys.stderr)
+    sys.exit(3)
 
 percentage = (usage.used / usage.total) * 100
 

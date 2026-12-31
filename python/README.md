@@ -28,23 +28,25 @@ The disk checker uses `shutil.disk_usage()` to read used and total bytes. It cal
 
 Live runs in the CloudOps workspace printed `OK | / | 42.6%` and `OK | /tmp | 1.0%`, both with exit code 0. Controlled readings verified both thresholds and all three codes. The classifier uses the full percentage, so 89.96% displays as 90.0% and still returns `WARNING`.
 
-## Next exercise
+## Missing-path exercise
 
-- [ ] Handle a nonexistent path and verify the error message and exit code.
+- [x] Handle a nonexistent path and verify the error message and exit code.
 
-First, run the current script with a path that does not exist. Use a different name if the example path exists on your machine.
+On 31 December 2026, a missing-path check in CloudOps wrote the expected message to standard error, left standard output empty, and exited with 3. Checks of `/` and `/tmp` still printed the measured usage. Controlled inputs also verified exit codes 0, 1, and 2 at and just below both thresholds.
+
+To repeat the missing-path check, use a path that does not exist on your machine.
 
 ```bash
 python3 disk_check.py /tmp/no-such-disk-check-path
 echo $?
 ```
 
-Look at the last line of the traceback. `FileNotFoundError` tells you that Python could not find the requested path. The current failure returns code 1, which the checker also uses for `WARNING`. Give the input error its own code so a caller can tell whether the disk was measured.
+## Next exercise
 
-Try the change yourself. Put the `disk_usage(filesystem)` call inside a `try` block and catch `FileNotFoundError`. In that branch, print a short message containing the path to standard error. The `file=sys.stderr` argument to `print()` sends the message there. Exit with code 3.
+- [ ] Write repeatable tests for the disk usage thresholds.
 
-Run the missing-path command again. It should show a message such as `ERROR | /tmp/no-such-disk-check-path | Path does not exist` and return 3. Then rerun the default and `/tmp` checks to confirm they still print the selected path and return the code for their status.
+Move the command-line work into a `main()` function and use `if __name__ == "__main__":` to call it when you run the file. This lets a test import `classify_disk_usage()` on its own. In a separate test file, use `assert` to check that 79, 80, 89, and 90 return `OK`, `WARNING`, `WARNING`, and `CRITICAL`. Rerun the live and missing-path commands after the refactor.
 
 ## Continue from here
 
-Once the missing-path behavior passes, write repeatable checks for the 80% and 90% boundaries. Then apply the same pattern to a small HTTP uptime checker with a timeout. When resuming a lesson, keep your latest script and the command, output, and exit code from your most recent attempt together.
+After the threshold tests pass, apply the same pattern to a small HTTP uptime checker with a timeout. When resuming a lesson, keep your latest script and the command, output, and exit code from your most recent attempt together.
